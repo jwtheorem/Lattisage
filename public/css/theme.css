@@ -1,0 +1,4451 @@
+/* ==========================================================================
+   BookStack v26.09.3 Custom Theme (Lattisage)
+   Palette: Warm Paper / Warm Charcoal x Muted Sage
+
+   Contents
+   Global & Home
+      1. Design Tokens & BookStack Variable Overrides
+      2. Base Canvas & Typography (incl. light glow & dark constellation canvas)
+      3. Global Header (Translucent Warm Bar)
+      4. Home Dashboard Cards, Lists & Recent Activity
+      5. Subtle Footer Harmonization
+   Document Reading View
+      6. Page Card Container & Breadcrumbs
+      7. Page Content Typography & Calibrated Heading Scale
+      8. Code Blocks & Inline Code
+      9. Blockquotes, Callouts & Tables
+     10. Left & Right Sidebars (Book Tree, Page Navigation, Actions, Details)
+     11. Sibling Navigation & Comments
+   Listings, Search, Forms & Editors
+     12. Shelves, Books & Chapters (Grid Cards, Book Contents, Sort, Tags, Pager)
+     13. Search Page (#search-system)
+     14. Forms, Settings, Account, Login & Global Dropdowns / Modals
+     15. Page Editor Top Toolbar & Editor Surfaces (WYSIWYG, Markdown)
+     16. Back-to-Top Floating Button
+     17. Global & Container Scrollbars
+     18. Form Title Inputs, Entity Selector & Copy Considerations
+     19. Description Basic Editor, Collapsible Accordions & Form Widgets
+     20. Filter Bar, Tabular Numbers & .item-list Tables
+     21. Audit Log (/settings/audit) Responsive Layout
+     22. Dual Scroll-Box Lists
+     23. Book Sort Box (/books/{slug}/sort)
+
+   Conventions
+   - Colors come only from the tokens in section 1; rules below use var(--...).
+   - Some rules also list an "html.dark-mode ..." copy of the selector. In
+     sections 2-16, 18-19 and 22-23 every remaining copy has a "Dark copy"
+     comment saying why:
+       "needed, BookStack's ..."   beats a BookStack dark-mode rule
+       "needed, beats ..."         beats another dark copy in this file
+       "kept (no visible effect)"   removing it changes a computed value only
+     A copy that makes dark mode look different from light is a bug: remove it
+     (or fix the light rule) instead of keeping it.
+     Rules with only html.dark-mode selectors are intentional dark-only styles.
+     Sections 17, 20 and 21 were not reviewed (scrollbars and admin-only
+     screens): check against BookStack's CSS before removing a copy there.
+   - "[markup]" in a comment marks a selector that depends on BookStack's HTML
+     structure (child order, sibling layout, form action URL). Re-check these
+     after a BookStack upgrade.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Design Tokens & BookStack Variable Overrides
+   -------------------------------------------------------------------------- */
+:root {
+    /* Theme Palette — Light (Warm Paper) */
+    --bg-canvas: #F6F5F2;
+    --bg-surface: #FFFFFF;
+    --bg-header: rgba(255, 255, 255, 0.85);
+    --bg-subtle: #F2F1EE;
+    --border-subtle: #EAE8E3;
+    --text-primary: #242422;
+    --text-muted: #78756E;
+    --accent: #2F6F5E;
+    --accent-soft: #EDF4F1;
+    --shadow-card: 0 2px 12px rgba(24, 24, 23, 0.04);
+    --shadow-dropdown: 0 10px 28px rgba(24, 24, 23, 0.08);
+    --shadow-float: 0 4px 14px rgba(24, 24, 23, 0.08);
+    --shadow-float-hover: 0 6px 18px rgba(47, 111, 94, 0.14);
+
+    /* Typography */
+    --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', 'D2Coding', ui-monospace, SFMono-Regular, monospace;
+    --font-body: var(--font-sans);
+    --font-heading: var(--font-sans);
+    --font-code: var(--font-mono);
+
+    /* BookStack Core Variable Harmonization */
+    --color-primary: var(--accent);
+    --color-primary-light: var(--accent-soft);
+    --color-link: var(--accent);
+    --editor-color-primary: var(--accent);
+
+    /* Muted Entity Colors (calm mineral/earth tones) */
+    --color-bookshelf: #7A5C58;
+    --color-book: #3D6B5E;
+    --color-chapter: #8C6D46;
+    --color-page: #4A6A7C;
+    --color-page-draft: #7B678A;
+
+    /* Code & Callout Tokens — Light */
+    --bg-code: #F4F3EF;
+    --bg-code-inline: var(--bg-subtle);
+    --callout-info-bg: #EEF4F6;
+    --callout-info-border: #4A6A7C;
+    --callout-success-bg: #EDF4F1;
+    --callout-success-border: #2F6F5E;
+    --callout-warning-bg: #F9F3E8;
+    --callout-warning-border: #A67C37;
+    --callout-danger-bg: #F9EFEF;
+    --callout-danger-border: #A64B4B;
+
+    /* Framed Grid Card Tokens — Light */
+    --grid-frame-bg: #F0EEEA;
+    --grid-frame-border: #E5E2DC;
+    --grid-inner-bg: #FFFFFF;
+    --grid-inner-shadow: 0 1px 3px rgba(24, 24, 23, 0.06);
+
+    /* Shelf Book Chip Tokens — Light (Soft Matte) */
+    --chip-bg: #F4F3EF;
+    --chip-border: #E5E2DC;
+
+    /* Sidebar Tree Tokens — Light */
+    --sidebar-hover-bg: rgba(24, 24, 23, 0.055);
+    --sidebar-tree-line: #E2DFD9;
+
+    /* Scrollbar Tokens — Light (6px Slim Floating Capsule) */
+    color-scheme: light;
+    --sb-thumb: rgba(120, 117, 110, 0.28);
+    --sb-thumb-hover: rgba(120, 117, 110, 0.52);
+    --sb-thumb-active: rgba(47, 111, 94, 0.58);
+
+    /* Background Constellation Tokens — Light (theme.js에서 읽음, RGB는 숫자 세 개로 작성) */
+    --stars-rgb: 47, 111, 94;
+    --stars-dot: 0.50;
+    --stars-line: 0.28;
+
+    /* Light Ambient Glow Tokens (라이트 모드 배경 빛) */
+    --glow-sage: rgba(95, 168, 142, 0.52);
+    --glow-sand: rgba(214, 172, 110, 0.46);
+    --glow-top-strength: 1;
+    --glow-bottom-strength: 0.6;
+}
+
+:root.dark-mode,
+html.dark-mode {
+    /* Theme Palette — Dark (Warm Charcoal) */
+    --bg-canvas: #181817;
+    --bg-surface: #21211F;
+    --bg-header: rgba(31, 31, 29, 0.85);
+    --bg-subtle: #2A2A27;
+    --border-subtle: rgba(255, 255, 255, 0.07);
+    --text-primary: #E8E6E1;
+    --text-muted: #9A9891;
+    --accent: #5FA88E;
+    --accent-soft: rgba(95, 168, 142, 0.14);
+    --shadow-card: none;
+    --shadow-dropdown: 0 12px 32px rgba(0, 0, 0, 0.38);
+    --shadow-float: 0 4px 16px rgba(0, 0, 0, 0.34);
+    --shadow-float-hover: 0 6px 20px rgba(0, 0, 0, 0.44);
+
+    /* BookStack Core Variable Harmonization (Dark) */
+    --color-primary: var(--accent);
+    --color-primary-light: var(--accent-soft);
+    --color-link: var(--accent);
+    --editor-color-primary: var(--accent);
+
+    /* Muted Entity Colors (Dark) */
+    --color-bookshelf: #B48A84;
+    --color-book: #6EA896;
+    --color-chapter: #C4A276;
+    --color-page: #7DA3B8;
+    --color-page-draft: #A993BA;
+
+    /* Code & Callout Tokens — Dark */
+    --bg-code: #1B1B19;
+    --bg-code-inline: var(--bg-subtle);
+    --callout-info-bg: rgba(125, 163, 184, 0.12);
+    --callout-info-border: #7DA3B8;
+    --callout-success-bg: rgba(95, 168, 142, 0.14);
+    --callout-success-border: #5FA88E;
+    --callout-warning-bg: rgba(196, 162, 118, 0.14);
+    --callout-warning-border: #C4A276;
+    --callout-danger-bg: rgba(196, 118, 118, 0.14);
+    --callout-danger-border: #C47676;
+
+    /* Framed Grid Card Tokens — Dark (Deeper Matte Frame + Elevated Inner Card) */
+    --grid-frame-bg: #1A1A18;
+    --grid-frame-border: rgba(255, 255, 255, 0.08);
+    --grid-inner-bg: #272724;
+    --grid-inner-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+
+    /* Shelf Book Chip Tokens — Dark (Soft Matte) */
+    --chip-bg: #292926;
+    --chip-border: rgba(255, 255, 255, 0.09);
+
+    /* Sidebar Tree Tokens — Dark */
+    --sidebar-hover-bg: rgba(255, 255, 255, 0.06);
+    --sidebar-tree-line: rgba(255, 255, 255, 0.1);
+
+    /* Scrollbar Tokens — Dark (6px Slim Floating Capsule) */
+    color-scheme: dark;
+    --sb-thumb: rgba(232, 230, 225, 0.18);
+    --sb-thumb-hover: rgba(232, 230, 225, 0.36);
+    --sb-thumb-active: rgba(95, 168, 142, 0.55);
+
+    /* Background Constellation Tokens — Dark */
+    --stars-rgb: 125, 190, 165;
+    --stars-dot: 0.42;
+    --stars-line: 0.22;
+}
+
+/* --------------------------------------------------------------------------
+   2. Base Canvas & Typography
+   -------------------------------------------------------------------------- */
+html,
+html body,
+/* Dark copy: needed, BookStack's html.dark-mode body sets color. */
+html.dark-mode body {
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Canvas color on html; body is transparent so the background (light: glow, dark: #bg-stars) shows through.
+   TinyMCE help (html.bg-white) and the Markdown preview iframe (html.markdown-editor-display,
+   which copies this stylesheet) keep their own body color. */
+html,
+/* Dark copy: needed, BookStack's html.dark-mode sets background-color. */
+html.dark-mode,
+html.bg-white body {
+    background-color: var(--bg-canvas);
+}
+
+html:not(.bg-white):not(.markdown-editor-display) body {
+    background-color: transparent;
+}
+
+/* Background Constellation Canvas (created by theme.js, dark mode only) */
+#bg-stars {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+}
+
+html:not(.dark-mode) #bg-stars {
+    display: none;
+}
+
+/* Light Mode Ambient Glow (static, CSS only; not used on TinyMCE help or in the Markdown preview)
+   ::before = 왼쪽 위 세이지 + 모래빛 (강) / ::after = 오른쪽 아래 모래빛 + 세이지 (약)
+   레이어가 화면보다 크므로 at 좌표 = 화면 좌표 + (10vw, 15vh) */
+html:not(.dark-mode):not(.bg-white):not(.markdown-editor-display)::before,
+html:not(.dark-mode):not(.bg-white):not(.markdown-editor-display)::after {
+    content: "";
+    position: fixed;
+    top: -15vh;
+    bottom: -15vh;
+    left: -10vw;
+    right: -10vw;
+    z-index: -1;
+    pointer-events: none;
+}
+
+html:not(.dark-mode):not(.bg-white):not(.markdown-editor-display)::before {
+    background:
+        radial-gradient(29vw max(19vw, 15vh) at 72vw 9vh, var(--glow-sand), transparent),
+        radial-gradient(50vw max(33vw, 26vh) at 32vw 9vh, var(--glow-sage), transparent);
+    opacity: var(--glow-top-strength);
+}
+
+html:not(.dark-mode):not(.bg-white):not(.markdown-editor-display)::after {
+    background:
+        radial-gradient(20vw max(13vw, 10vh) at 68vw 121vh, var(--glow-sage), transparent),
+        radial-gradient(33vw max(22vw, 17vh) at 94vw 121vh, var(--glow-sand), transparent);
+    opacity: var(--glow-bottom-strength);
+}
+
+@media print {
+    #bg-stars,
+    html:not(.dark-mode):not(.bg-white):not(.markdown-editor-display)::before,
+    html:not(.dark-mode):not(.bg-white):not(.markdown-editor-display)::after {
+        display: none;
+    }
+}
+
+a,
+button,
+input,
+select,
+textarea,
+label,
+summary,
+[role="button"],
+[tabindex] {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: var(--font-sans);
+}
+
+/* Tactile Theme-Consistent Touch Feedback (:active) on Touchscreens */
+@media (hover: none) {
+    .entity-list .entity-list-item:not(.no-hover):active,
+    .card .activity-list-item:active,
+    #header .links a:active,
+    #header .mobile-menu-toggle:active,
+    .icon-list-item:active,
+    /* Dark copies in this block: touch-only, not measurable here. BookStack's html.dark-mode
+           .entity-list-item / .icon-list-item :hover and :focus, and .grid-card border-color compete. */
+    html.dark-mode .entity-list .entity-list-item:not(.no-hover):active,
+    html.dark-mode .card .activity-list-item:active,
+    html.dark-mode #header .links a:active,
+    html.dark-mode #header .mobile-menu-toggle:active,
+    html.dark-mode .icon-list-item:active {
+        background-color: var(--accent-soft);
+    }
+
+    a.grid-card:active,
+    html.dark-mode a.grid-card:active {
+        border-color: var(--accent);
+    }
+}
+
+code,
+pre,
+kbd,
+samp {
+    font-family: var(--font-mono);
+}
+
+/* Prevent awkward mid-word line breaks in Korean text */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+li,
+.card a,
+.card p,
+.card .card-title,
+.card .entity-list-item,
+.card .entity-list-item-name,
+.card .activity-list-item,
+.card-title,
+.entity-list-item,
+.entity-list-item-name,
+.activity-list-item,
+.page-content {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+}
+
+.text-muted,
+/* Dark copy: needed, BookStack's html.dark-mode .text-muted sets color !important. */
+html.dark-mode .text-muted {
+    color: var(--text-muted) !important;
+}
+
+/* Muted entity color helpers */
+.text-bookshelf {
+    color: var(--color-bookshelf);
+}
+
+.text-book {
+    color: var(--color-book);
+}
+
+.text-chapter {
+    color: var(--color-chapter);
+}
+
+.text-page {
+    color: var(--color-page);
+}
+
+.text-page-draft {
+    color: var(--color-page-draft);
+}
+
+/* --------------------------------------------------------------------------
+   3. Global Header (Translucent Warm Bar)
+   -------------------------------------------------------------------------- */
+header#header,
+header#header.primary-background {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background-color: var(--bg-header) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-subtle);
+    box-shadow: none;
+    color: var(--text-primary);
+}
+
+/* Brand / Logo (no hover visual change) */
+#header .logo,
+#header .logo:hover {
+    color: var(--text-primary);
+    background-color: transparent;
+    opacity: 1;
+    text-decoration: none;
+}
+
+#header .logo-image {
+    background-color: var(--accent);
+    border-radius: 9px;
+    padding: 5px;
+    box-sizing: border-box;
+    transition: background-color 0.16s ease;
+}
+
+html.dark-mode #header .logo-image {
+    background-color: var(--accent-soft);
+}
+
+#header .logo-text,
+#header .logo:hover .logo-text {
+    color: var(--text-primary);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+/* Navigation Links (Desktop) */
+#header .header-links .links a {
+    color: var(--text-muted);
+    font-weight: 500;
+    border-radius: 10px;
+    padding: 7px 12px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+#header .header-links .links a .svg-icon,
+#header .header-links .links a svg {
+    color: currentColor;
+    fill: currentColor;
+    opacity: 0.85;
+}
+
+#header .header-links .links a:hover,
+#header .header-links .links a:focus-visible {
+    color: var(--text-primary);
+    background-color: var(--accent-soft);
+    text-decoration: none;
+}
+
+#header .header-links .links a:hover .svg-icon,
+#header .header-links .links a:hover svg {
+    color: var(--accent);
+    opacity: 1;
+}
+
+/* Global Search Input (Pill Style) */
+#header .search-box {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+#header .search-box:focus-within {
+    background-color: var(--bg-surface);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+#header .search-box input,
+#header #header-search-box-input {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    color: var(--text-primary);
+    padding-top: 7px;
+    padding-bottom: 7px;
+    border-radius: 999px;
+}
+
+#header .search-box input::placeholder,
+#header #header-search-box-input::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+}
+
+#header .search-box input:focus,
+#header #header-search-box-input:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+#header .search-box button#header-search-box-button {
+    color: var(--text-muted);
+    background-color: transparent;
+    border-radius: 999px;
+    transition: color 0.16s ease;
+}
+
+#header .search-box button#header-search-box-button svg {
+    fill: currentColor;
+}
+
+#header .search-box:focus-within button#header-search-box-button,
+#header .search-box button#header-search-box-button:hover {
+    color: var(--accent);
+}
+
+/* Global Search Suggestions Popup (Balanced Wrap-Around Card Framing the Search Pill) */
+#header .global-search-suggestions {
+    top: -14px;
+    margin-top: 0;
+    padding-top: 58px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    box-shadow: var(--shadow-dropdown);
+    color: var(--text-primary);
+}
+
+#header .global-search-suggestions .entity-list-item {
+    color: var(--text-primary);
+}
+
+#header .global-search-suggestions .card-footer-link {
+    background-color: transparent;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-subtle);
+    border-radius: 0 0 13px 13px;
+}
+
+#header .global-search-suggestions .card-footer-link:hover {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+}
+
+/* Header User Menu Trigger (matches Shelves/Books rounded-rectangle shape) */
+#header .user-name {
+    color: var(--text-primary);
+    border-radius: 10px;
+    padding: 4px 10px 4px 6px !important;
+    margin: 0;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+#header .user-name:hover,
+#header .user-name:focus-visible {
+    background-color: var(--accent-soft);
+    color: var(--text-primary);
+}
+
+#header .user-name .name {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+#header .user-name svg {
+    color: var(--text-muted);
+    fill: currentColor;
+}
+
+#header .user-name .avatar {
+    border: 1px solid var(--border-subtle);
+}
+
+/* Header User Dropdown Panel */
+#header .dropdown-menu {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    box-shadow: var(--shadow-dropdown);
+    color: var(--text-primary);
+    padding: 6px;
+}
+
+#header .dropdown-menu li a,
+#header .dropdown-menu li button,
+#header .dropdown-menu .icon-item {
+    color: var(--text-primary);
+    border-radius: 9px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+#header .dropdown-menu li a svg,
+#header .dropdown-menu li button svg,
+#header .dropdown-menu .icon-item svg {
+    color: var(--text-muted);
+    fill: currentColor;
+}
+
+#header .dropdown-menu li a:hover,
+#header .dropdown-menu li a:focus-visible,
+#header .dropdown-menu li button:hover,
+#header .dropdown-menu li button:focus-visible,
+#header .dropdown-menu .icon-item:hover,
+#header .dropdown-menu .icon-item:focus-visible {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    text-decoration: none;
+}
+
+#header .dropdown-menu li a:hover svg,
+#header .dropdown-menu li button:hover svg,
+#header .dropdown-menu .icon-item:hover svg {
+    color: var(--accent);
+}
+
+#header .dropdown-menu hr {
+    border: 0;
+    border-top: 1px solid var(--border-subtle);
+    background-color: transparent;
+    margin: 5px 6px;
+}
+
+/* Mobile / Tablet Menu Toggle Button */
+#header .mobile-menu-toggle {
+    color: var(--text-primary);
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 6px 8px;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+#header .mobile-menu-toggle svg {
+    color: currentColor;
+    fill: currentColor;
+}
+
+#header .mobile-menu-toggle:hover,
+#header .mobile-menu-toggle:focus-visible,
+#header .mobile-menu-toggle[aria-expanded="true"] {
+    background-color: var(--bg-subtle);
+    border-color: var(--border-subtle);
+    color: var(--accent);
+}
+
+#header .mobile-menu-toggle:focus:not(:focus-visible),
+#header .user-name:focus:not(:focus-visible) {
+    outline: none !important;
+}
+
+/* Desktop subtle centered vertical divider & profile dropdown positioning */
+@media screen and (min-width: 1001px) {
+    #header .header-links .dropdown-container {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        margin-left: 8px;
+        padding-left: 14px;
+    }
+
+    #header .header-links .dropdown-container::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 1px;
+        height: 20px;
+        background-color: var(--border-subtle);
+        pointer-events: none;
+    }
+
+    #header .header-links .dropdown-container > .dropdown-menu {
+        top: calc(100% + 8px) !important;
+        right: 0;
+        margin-top: 0 !important;
+    }
+}
+
+/* Mobile / Tablet Expanded Header Menu Panel (BookStack l breakpoint = 1000px) */
+@media screen and (max-width: 1000px) {
+    #header .logo-text {
+        font-size: 1.15rem;
+        line-height: 1.25;
+    }
+
+    #header .header-links {
+        position: absolute;
+        top: calc(100% - 4px) !important;
+        right: 32px;
+        margin-top: 0 !important;
+        min-width: 210px;
+        max-width: calc(100vw - 32px);
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+        box-shadow: var(--shadow-dropdown);
+        padding: 8px;
+    }
+
+    #header .header-links .links {
+        text-align: left;
+    }
+
+    #header .header-links .links a {
+        color: var(--text-primary);
+        border-radius: 10px;
+        padding: 10px 12px;
+    }
+
+    #header .header-links .links a:hover,
+    #header .header-links .links a:focus-visible {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    #header .header-links .dropdown-container {
+        border-top: 1px solid var(--border-subtle);
+        margin-top: 6px;
+        padding-top: 6px;
+    }
+
+    #header .header-links .dropdown-menu {
+        background-color: transparent;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+    }
+
+    #header .header-links .dropdown-menu li a,
+    #header .header-links .dropdown-menu li button,
+    #header .header-links .dropdown-menu .icon-item {
+        color: var(--text-primary);
+        border-radius: 10px;
+        padding: 10px 12px;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    header#header,
+    header#header.primary-background {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+    }
+
+    #header .header-links {
+        right: 16px;
+    }
+
+    #header .logo-text {
+        font-size: 1rem;
+        line-height: 1.25;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   4. Home Dashboard Cards, Lists & Recent Activity
+   (Preserves BookStack's native responsive .grid.third layout)
+   -------------------------------------------------------------------------- */
+
+/* Home top utility bar (Toggle Details & Dark Mode). [markup] first .container inside #main-content */
+#main-content > .container:first-child .icon-list-item {
+    color: var(--text-muted);
+    border-radius: 8px;
+    padding: 5px 10px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+#main-content > .container:first-child .icon-list-item:hover,
+#main-content > .container:first-child .icon-list-item:focus-visible {
+    color: var(--accent);
+    background-color: var(--accent-soft);
+    text-decoration: none;
+}
+
+/* Cards & Content Wraps */
+.card,
+.content-wrap,
+.content-wrap.card,
+/* Dark copy: needed, BookStack's html.dark-mode .card sets background-color. */
+html.dark-mode .card,
+html.dark-mode .content-wrap.card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+    color: var(--text-primary);
+}
+
+/* Dark Mode Filled Primary Button Contrast (WCAG AA >= 6.3:1) */
+html.dark-mode .button:not(.outline):not(.neg):not(.pos),
+html.dark-mode button.button:not(.outline):not(.neg):not(.pos) {
+    color: var(--bg-canvas);
+    font-weight: 600;
+}
+
+html.dark-mode .button:not(.outline):not(.neg):not(.pos) svg,
+html.dark-mode button.button:not(.outline):not(.neg):not(.pos) svg {
+    color: currentColor;
+    fill: currentColor;
+}
+
+/* Home Dashboard Card Headings & Spacing */
+#home-default .card {
+    padding-top: 6px;
+    overflow: hidden;
+}
+
+#home-default .card > .card-title {
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    padding: 16px 22px 10px;
+    margin: 0;
+    border-bottom: none;
+}
+
+#home-default .card > .px-m {
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-bottom: 12px;
+}
+
+#home-default .card .empty-text {
+    color: var(--text-muted);
+    padding: 8px 10px 14px;
+    font-size: 0.9rem;
+}
+
+/* Card Footer Link ("View All") */
+.card .card-footer-link,
+/* Dark copy: needed, BookStack's html.dark-mode .card-footer-link sets border-color. */
+html.dark-mode .card .card-footer-link {
+    background-color: transparent;
+    border-top: 1px solid var(--border-subtle);
+    border-radius: 0 0 15px 15px;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 12px 20px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.card .card-footer-link:hover,
+.card .card-footer-link:focus-visible,
+/* Dark copy: needed, BookStack's html.dark-mode .card-footer-link:hover sets background-color. */
+html.dark-mode .card .card-footer-link:hover,
+html.dark-mode .card .card-footer-link:focus-visible {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    text-decoration: none;
+}
+
+/* Entity List Items (Soft Rounded Rows) */
+.entity-list .entity-list-item {
+    border-bottom: none;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 3px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.entity-list .entity-list-item:last-child {
+    margin-bottom: 0;
+}
+
+.entity-list .entity-list-item:hover,
+.entity-list .entity-list-item:focus-visible,
+.card .entity-list .entity-list-item:not(.no-hover, .book-contents .entity-list-item):hover,
+.card .entity-list .entity-list-item:not(.no-hover, .book-contents .entity-list-item):focus-visible,
+/* Dark copy: needed, BookStack's html.dark-mode .entity-list-item:not(.no-hover):hover sets background-color. */
+html.dark-mode .entity-list .entity-list-item:hover,
+html.dark-mode .entity-list .entity-list-item:focus-visible,
+html.dark-mode .card .entity-list .entity-list-item:not(.no-hover, .book-contents .entity-list-item):hover,
+html.dark-mode .card .entity-list .entity-list-item:not(.no-hover, .book-contents .entity-list-item):focus-visible {
+    background-color: var(--accent-soft);
+    text-decoration: none;
+}
+
+/* Keep the 10px row radius on hover (beats BookStack's 4px .entity-list-item:not(.no-hover):hover).
+   Lists inside .card keep BookStack's own 0 radius (.card .entity-list-item:not(...):hover). */
+.entity-list .entity-list-item:not(.no-hover):hover {
+    border-radius: 10px;
+}
+
+.entity-list .entity-list-item .icon {
+    opacity: 0.88;
+    transition: opacity 0.16s ease;
+}
+
+.entity-list .entity-list-item:hover .icon {
+    opacity: 1;
+}
+
+.entity-list .entity-list-item .entity-list-item-name {
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    transition: color 0.16s ease;
+}
+
+.entity-list .entity-list-item:hover .entity-list-item-name,
+.entity-list .entity-list-item:focus-visible .entity-list-item-name {
+    color: var(--accent);
+}
+
+.entity-list .entity-list-item .entity-item-snippet p {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.55;
+    margin-top: 3px;
+}
+
+/* Compact home list: keep edge-to-edge full-width hover cleanly aligned */
+#home-default .entity-list.compact .entity-list-item {
+    border: none;
+    border-radius: 0;
+    margin-bottom: 0;
+    padding: 9px 18px;
+}
+
+/* Regular weight (400) for compact list titles (clear hierarchy under the 700-weight card titles) */
+.entity-list.compact .entity-list-item .entity-list-item-name {
+    font-weight: 400;
+}
+
+/* Recent Activity List (Soft Rounded Rows + Calm Links) */
+.activity-list .activity-list-item {
+    border-bottom: none;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 3px;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    transition: background-color 0.16s ease;
+}
+
+.activity-list .activity-list-item:last-child {
+    margin-bottom: 0;
+}
+
+.activity-list .activity-list-item:hover {
+    background-color: var(--accent-soft);
+}
+
+.activity-list .activity-list-item .avatar {
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+}
+
+.activity-list .activity-list-item a {
+    color: var(--text-primary);
+    font-weight: 450;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.activity-list .activity-list-item a:hover,
+.activity-list .activity-list-item a:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.activity-list .activity-list-item small {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+
+/* --------------------------------------------------------------------------
+   5. Subtle Footer Harmonization
+   -------------------------------------------------------------------------- */
+body > footer {
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-subtle);
+}
+
+body > footer a {
+    color: var(--text-muted);
+    transition: color 0.15s ease;
+}
+
+body > footer a:hover {
+    color: var(--accent);
+}
+
+/* ==========================================================================
+   Document Reading View (Sections 6-11)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   6. Page Card Container & Breadcrumbs
+   -------------------------------------------------------------------------- */
+.content-wrap.card {
+    padding: 36px 48px;
+}
+
+@media screen and (max-width: 1000px) {
+    .content-wrap.card {
+        padding: 28px 28px;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .content-wrap.card {
+        padding: 20px 18px;
+    }
+}
+
+/* Breadcrumbs */
+.breadcrumbs .icon-list-item {
+    color: var(--text-muted);
+    border-radius: 8px;
+    padding: 5px 10px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.breadcrumbs .icon-list-item:hover,
+.breadcrumbs .icon-list-item:focus-visible,
+/* Dark copy: needed, BookStack's html.dark-mode .icon-list-item :hover and :focus set background-color. */
+html.dark-mode .breadcrumbs .icon-list-item:hover,
+html.dark-mode .breadcrumbs .icon-list-item:focus-visible {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 8px; /* beats BookStack's 4px .icon-list-item:not(.no-hover):hover */
+    text-decoration: none;
+}
+
+.breadcrumbs .separator {
+    color: var(--text-muted);
+    opacity: 0.6;
+}
+
+.breadcrumbs .dropdown-menu,
+/* Dark copy: needed, BookStack's html.dark-mode .dropdown-menu sets background-color. */
+html.dark-mode .breadcrumbs .dropdown-menu {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    box-shadow: var(--shadow-dropdown);
+    padding: 6px;
+}
+
+/* --------------------------------------------------------------------------
+   7. Page Content Typography & Calibrated Heading Scale
+   -------------------------------------------------------------------------- */
+.page-content {
+    color: var(--text-primary);
+    font-size: 1rem;
+    line-height: 1.75;
+}
+
+/* Page Top Title (#bkmrk-page-title — unified 2rem across all top-level H1 screens) */
+.page-content #bkmrk-page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    color: var(--text-primary);
+    margin-top: 0;
+    margin-bottom: 1.35rem;
+}
+
+/* Body H1 */
+.page-content h1:not(#bkmrk-page-title) {
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+    color: var(--text-primary);
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+}
+
+/* Dark copies on h2-h6 and section 10's h5: needed, BookStack's html.dark-mode h1-h6 sets color. */
+/* Body H2 (clean spacing & weight, no bottom border) */
+.page-content h2,
+html.dark-mode .page-content h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.38;
+    color: var(--text-primary);
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-top: 1.85rem;
+    margin-bottom: 0.65rem;
+}
+
+/* Body H3 */
+.page-content h3,
+html.dark-mode .page-content h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.42;
+    color: var(--text-primary);
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+/* Body H4 */
+.page-content h4,
+html.dark-mode .page-content h4 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text-primary);
+    margin-top: 1.25rem;
+    margin-bottom: 0.4rem;
+}
+
+/* Body H5 & H6 */
+.page-content h5,
+.page-content h6 {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-top: 1.1rem;
+    margin-bottom: 0.35rem;
+}
+
+.page-content h5,
+html.dark-mode .page-content h5 {
+    color: var(--text-primary);
+}
+
+.page-content h6,
+html.dark-mode .page-content h6 {
+    color: var(--text-muted);
+}
+
+/* Body Paragraphs, Lists, Links & Horizontal Rules */
+.page-content p,
+.page-content li {
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--text-primary);
+}
+
+.page-content p {
+    margin-top: 0;
+    margin-bottom: 1rem;
+}
+
+.page-content ul,
+.page-content ol {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    padding-left: 1.5rem;
+}
+
+.page-content li {
+    margin-bottom: 0.35rem;
+}
+
+.page-content li > ul,
+.page-content li > ol {
+    margin-top: 0.35rem;
+    margin-bottom: 0.35rem;
+}
+
+.page-content a {
+    color: var(--accent);
+    text-decoration: none;
+    text-underline-offset: 3px;
+}
+
+.page-content a:hover {
+    text-decoration: underline;
+}
+
+.page-content hr {
+    border: 0;
+    border-top: 1px solid var(--border-subtle);
+    margin: 1.75rem 0;
+}
+
+.page-content img {
+    border-radius: 10px;
+}
+
+/* --------------------------------------------------------------------------
+   8. Code Blocks & Inline Code (Warm Surface, Preserving Syntax Highlighting)
+   -------------------------------------------------------------------------- */
+.page-content pre,
+/* Dark copy: needed, BookStack's html.dark-mode pre sets background-color and border-color. */
+html.dark-mode .page-content pre {
+    background-color: var(--bg-code);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 1.25rem 0;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: var(--text-primary);
+    overflow-x: auto;
+}
+
+/* Harmonize CodeMirror read-only blocks without overriding syntax token colors */
+.page-content .CodeMirror,
+.page-content pre .CodeMirror,
+.page-content .cm-editor {
+    background-color: var(--bg-code);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    border-radius: 10px;
+}
+
+.page-content .cm-editor .cm-scroller,
+.page-content .cm-editor .cm-content {
+    font-family: var(--font-mono);
+    line-height: 1.65;
+}
+
+.page-content pre .CodeMirror,
+.page-content pre .cm-editor {
+    border: none;
+}
+
+.page-content .CodeMirror-gutters,
+.page-content .cm-gutters {
+    background-color: var(--bg-code);
+    border-right: 1px solid var(--border-subtle);
+}
+
+.page-content .CodeMirror-linenumber,
+.page-content .cm-lineNumbers {
+    color: var(--text-muted);
+}
+
+/* Remove BookStack's empty fake left gutter on raw <pre> (fixes Markdown Preview left-edge clipping) */
+.page-content pre::before {
+    display: none;
+    content: none;
+}
+
+/* Reset inline code chip styling inside fenced <pre> blocks */
+.page-content pre code {
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    font-size: inherit;
+    line-height: 1.65;
+    white-space: pre;
+    color: inherit;
+}
+
+/* Inline Code Chip */
+.page-content :not(pre) > code,
+.page-content span.code,
+/* Dark copy: needed, BookStack's html.dark-mode span.code sets background-color and border-color. */
+html.dark-mode .page-content span.code {
+    background-color: var(--bg-code-inline);
+    color: var(--text-primary);
+    border: none;
+    border-radius: 6px;
+    padding: 0.16em 0.45em;
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+}
+
+/* --------------------------------------------------------------------------
+   9. Blockquotes, Callouts & Tables
+   -------------------------------------------------------------------------- */
+.page-content blockquote,
+/* Dark copy: needed, BookStack's html.dark-mode blockquote sets background-color. */
+html.dark-mode .page-content blockquote {
+    background-color: var(--bg-subtle);
+    border: none;
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 12px 18px;
+    margin: 1.25rem 0;
+    color: var(--text-primary);
+}
+
+/* Remove BookStack's decorative opening curly quote (fixes overlap over first words) */
+.page-content blockquote::before,
+.page-content blockquote::after {
+    display: none !important;
+    content: none !important;
+}
+
+.page-content blockquote p:last-child {
+    margin-bottom: 0;
+}
+
+/* Dark copies on the callout rules below: needed, BookStack's html.dark-mode .callout.{info,success,
+   warning,danger} sets border-color, background-color and color. */
+/* BookStack Callouts */
+.page-content .callout,
+html.dark-mode .page-content .callout {
+    border: 1px solid var(--border-subtle);
+    border-left-width: 4px;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 1.25rem 0;
+    color: var(--text-primary);
+}
+
+.page-content .callout.info,
+html.dark-mode .page-content .callout.info {
+    background-color: var(--callout-info-bg);
+    border-left-color: var(--callout-info-border);
+}
+
+.page-content .callout.success,
+html.dark-mode .page-content .callout.success {
+    background-color: var(--callout-success-bg);
+    border-left-color: var(--callout-success-border);
+}
+
+.page-content .callout.warning,
+html.dark-mode .page-content .callout.warning {
+    background-color: var(--callout-warning-bg);
+    border-left-color: var(--callout-warning-border);
+}
+
+.page-content .callout.danger,
+html.dark-mode .page-content .callout.danger {
+    background-color: var(--callout-danger-bg);
+    border-left-color: var(--callout-danger-border);
+}
+
+/* Tables */
+.page-content table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1.25rem 0;
+    font-size: 0.9375rem;
+    border: 1px solid var(--border-subtle);
+}
+
+.page-content table th,
+.page-content table td {
+    border: 1px solid var(--border-subtle);
+    padding: 10px 14px;
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.55;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    color: var(--text-primary);
+}
+
+.page-content table th,
+/* Dark copy: needed, BookStack's html.dark-mode table:not(:has(thead)) th sets background-color. */
+html.dark-mode .page-content table th {
+    background-color: var(--bg-subtle);
+    font-weight: 600;
+}
+
+.page-content table tbody tr:hover td {
+    background-color: var(--accent-soft);
+}
+
+/* --------------------------------------------------------------------------
+   10. Left & Right Sidebars (Book Tree, Page Navigation, Actions, Details)
+   -------------------------------------------------------------------------- */
+.tri-layout-sides h5,
+html.dark-mode .tri-layout-sides h5 {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+/* Left Sidebar — Book Tree (Entity Icons, 36px Unified Axis, 12px Radius, Green Selected vs Neutral Hover) */
+#book-tree h5 {
+    margin: 0 0 10px 10px;
+}
+
+#book-tree .list-item-book {
+    margin-bottom: 6px;
+}
+
+#book-tree .list-item-chapter {
+    margin-bottom: 4px;
+}
+
+/* Strip BookStack's 4px stretched vertical bars inside #book-tree */
+#book-tree .entity-list-item::before,
+#book-tree .entity-list-item::after,
+#book-tree .entity-list-item .icon::before,
+#book-tree .entity-list-item .icon::after,
+#book-tree div.entity-list-item.no-hover > .icon {
+    display: none !important;
+    content: none !important;
+}
+
+/* Neutralize wrapper div around .chapter-child-menu */
+#book-tree div.entity-list-item.no-hover {
+    display: block;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+}
+
+#book-tree div.entity-list-item.no-hover > .content {
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* Compact Tree Rows (~31px single-line height, 12px radius) */
+#book-tree a.entity-list-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    border: none;
+    border-radius: 12px;
+    background-clip: border-box;
+    background-color: transparent;
+    padding: 6px 10px;
+    margin: 1px 0 !important;
+    margin-inline: 0 !important;
+    color: var(--text-primary);
+    line-height: 1.42;
+    opacity: 1;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+/* Row Font Sizes — Paired with .icon { height: 1.42em } for 0.0px Vertical Icon Centering */
+#book-tree a.book.entity-list-item {
+    font-size: 0.9rem;
+}
+
+#book-tree a.chapter.entity-list-item {
+    font-size: 0.875rem;
+}
+
+#book-tree a.page.entity-list-item {
+    font-size: 0.83rem;
+}
+
+/* Restore Crisp Entity SVG Icons */
+#book-tree a.entity-list-item .icon {
+    width: 18px;
+    min-width: 18px;
+    height: 1.42em;
+    margin: 0 !important;
+    border-radius: 0;
+    place-self: flex-start;
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    opacity: 0.88;
+    transition: color 0.14s ease, opacity 0.14s ease;
+}
+
+#book-tree a.entity-list-item .icon svg {
+    display: block !important;
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+}
+
+#book-tree a.page.entity-list-item .icon svg {
+    width: 14px;
+    height: 14px;
+}
+
+#book-tree a.entity-list-item .content {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+}
+
+#book-tree a.entity-list-item .entity-list-item-name {
+    margin: 0;
+    font-size: 1em;
+    line-height: 1.42;
+    color: inherit;
+}
+
+#book-tree a.book.entity-list-item .entity-list-item-name,
+#book-tree a.chapter.entity-list-item .entity-list-item-name {
+    font-weight: 500;
+}
+
+#book-tree a.page.entity-list-item .entity-list-item-name {
+    font-weight: 400;
+}
+
+/* Neutral Gray Hover (Strictly Separated from Green Selected State) */
+#book-tree a.entity-list-item:not(.selected):not(.no-hover):hover,
+#book-tree a.entity-list-item:not(.selected):not(.no-hover):focus-visible {
+    background-color: var(--sidebar-hover-bg);
+    color: var(--text-primary);
+    border-radius: 12px;
+    text-decoration: none;
+}
+
+#book-tree a.entity-list-item:not(.selected):not(.no-hover):hover .entity-list-item-name {
+    color: var(--text-primary);
+}
+
+/* Active Selected Item — Unique Soft Sage Green Highlight */
+#book-tree a.entity-list-item.selected,
+#book-tree a.entity-list-item.selected:hover {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 12px;
+    opacity: 1;
+}
+
+#book-tree a.entity-list-item.selected .icon {
+    color: var(--accent) !important;
+    opacity: 1;
+}
+
+#book-tree a.entity-list-item.selected .entity-list-item-name {
+    color: var(--accent);
+    font-weight: 500;
+}
+
+/* Exact 36px Axis Alignment: 10px (row padding) + 18px (icon) + 8px (gap) = 36px */
+#book-tree .chapter-child-menu {
+    padding-left: 36px;
+    margin: 2px 0 0 0;
+}
+
+/* Minimal Text Toggle ("▾ 문서 5개") — Caret Aligned on 36px Axis, Zero Dotted Click Outline */
+#book-tree .chapter-child-menu .chapter-contents-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: auto;
+    padding: 3px 8px 3px 4px;
+    margin: 0 0 4px -4px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted) !important;
+    font-size: 0.77rem;
+    font-weight: 500;
+    line-height: 1.3;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+#book-tree .chapter-child-menu .chapter-contents-toggle:hover {
+    background-color: var(--sidebar-hover-bg);
+    color: var(--text-primary) !important;
+}
+
+#book-tree .chapter-child-menu .chapter-contents-toggle:focus:not(:focus-visible) {
+    outline: none !important;
+}
+
+#book-tree .chapter-child-menu .chapter-contents-toggle:focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 2px;
+}
+
+/* Keep caret icon, hide redundant 2nd page icon inside sidebar toggle. [markup] relies on SVG order: caret 1st, page icon 2nd */
+#book-tree .chapter-child-menu .chapter-contents-toggle svg:first-of-type {
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    fill: currentColor;
+    transition: transform 0.18s ease;
+}
+
+#book-tree .chapter-child-menu .chapter-contents-toggle svg:nth-of-type(2) {
+    display: none !important;
+}
+
+/* Single 1px Gray Tree Guide Line Aligned Directly on 36px Axis (Never Covered by Hover!) */
+#book-tree ul.chapter-contents-list {
+    margin: 0 0 8px 0 !important;
+    margin-inline-start: 0 !important;
+    padding: 0 0 0 8px !important;
+    padding-inline-start: 8px !important;
+    border-left: 1px solid var(--sidebar-tree-line) !important;
+}
+
+/* Page Navigation (TOC) */
+#page-navigation .sidebar-page-nav .page-nav-item a {
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    border-radius: 8px;
+    padding: 5px 10px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+#page-navigation .sidebar-page-nav .page-nav-item a:hover,
+#page-navigation .sidebar-page-nav .page-nav-item a:focus-visible {
+    color: var(--accent);
+    background-color: var(--accent-soft);
+    text-decoration: none;
+}
+
+#page-navigation .sidebar-page-nav .page-nav-item.current-heading a {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+#page-navigation .sidebar-page-nav-bullet {
+    background-color: var(--accent);
+}
+
+/* Right Sidebar — Actions (book & chapter markup has .actions without the #actions id) */
+#actions .icon-list-item,
+#actions .icon-list-item.text-link,
+.tri-layout-right .actions .icon-list-item,
+.tri-layout-right .actions .icon-list-item.text-link {
+    color: var(--text-primary) !important;
+    border-radius: 8px;
+    padding: 7px 10px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+#actions .icon-list-item svg,
+#actions .icon-list-item.text-link svg,
+.tri-layout-right .actions .icon-list-item svg,
+.tri-layout-right .actions .icon-list-item.text-link svg {
+    color: var(--text-muted);
+    fill: currentColor !important;
+    transition: color 0.15s ease;
+}
+
+#actions .icon-list-item:hover,
+#actions .icon-list-item:focus-visible,
+#actions .icon-list-item.text-link:hover,
+#actions .icon-list-item.text-link:focus-visible,
+.tri-layout-right .actions .icon-list-item:hover,
+.tri-layout-right .actions .icon-list-item:focus-visible,
+.tri-layout-right .actions .icon-list-item.text-link:hover,
+.tri-layout-right .actions .icon-list-item.text-link:focus-visible,
+/* Dark copy: needed, BookStack's html.dark-mode .icon-list-item:not(.no-hover):hover sets background-color
+       (the #actions selectors win by id and need no copy). */
+html.dark-mode .tri-layout-right .actions .icon-list-item:hover,
+html.dark-mode .tri-layout-right .actions .icon-list-item:focus-visible,
+html.dark-mode .tri-layout-right .actions .icon-list-item.text-link:hover,
+html.dark-mode .tri-layout-right .actions .icon-list-item.text-link:focus-visible {
+    background-color: var(--accent-soft);
+    color: var(--accent) !important;
+    text-decoration: none;
+}
+
+#actions .icon-list-item:hover svg,
+#actions .icon-list-item:focus-visible svg,
+#actions .icon-list-item.text-link:hover svg,
+#actions .icon-list-item.text-link:focus-visible svg,
+.tri-layout-right .actions .icon-list-item:hover svg,
+.tri-layout-right .actions .icon-list-item:focus-visible svg,
+.tri-layout-right .actions .icon-list-item.text-link:hover svg,
+.tri-layout-right .actions .icon-list-item.text-link:focus-visible svg {
+    color: var(--accent);
+}
+
+/* Soften BookStack's <hr class="primary-background"> inside Actions */
+#actions hr.primary-background,
+.tri-layout-right .actions hr.primary-background {
+    background-color: var(--border-subtle) !important;
+    border: 0;
+    height: 1px;
+    margin: 8px 0;
+}
+
+/* Export Dropdown inside Actions */
+#actions #export-menu .dropdown-menu,
+.tri-layout-right .actions #export-menu .dropdown-menu {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    box-shadow: var(--shadow-dropdown);
+    padding: 6px;
+}
+
+#actions #export-menu .dropdown-menu a,
+.tri-layout-right .actions #export-menu .dropdown-menu a {
+    color: var(--text-primary);
+    border-radius: 8px;
+}
+
+#actions #export-menu .dropdown-menu a:hover,
+.tri-layout-right .actions #export-menu .dropdown-menu a:hover {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+}
+
+/* Page Details Metadata */
+#page-details .entity-meta-item {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+#page-details .entity-meta-item a {
+    color: var(--text-primary);
+}
+
+#page-details .entity-meta-item a:hover {
+    color: var(--accent);
+}
+
+/* Dark copies on the tab rules below: needed, BookStack's html.dark-mode .tri-layout-mobile-tab(s) sets
+   border and background colors. The .active copy beats the !important color in the .tri-layout-mobile-tab copy. */
+/* Mobile Tri-Layout Info/Content Tabs */
+.tri-layout-mobile-tabs,
+html.dark-mode .tri-layout-mobile-tabs {
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.tri-layout-mobile-tab,
+html.dark-mode .tri-layout-mobile-tab {
+    background-color: var(--bg-surface);
+    color: var(--text-muted) !important;
+    border-bottom-color: var(--border-subtle);
+}
+
+.tri-layout-mobile-tab:first-child,
+html.dark-mode .tri-layout-mobile-tab:first-child {
+    border-inline-end-color: var(--border-subtle);
+}
+
+.tri-layout-mobile-tab.active,
+.tri-layout-mobile-tab[aria-selected="true"],
+html.dark-mode .tri-layout-mobile-tab.active,
+html.dark-mode .tri-layout-mobile-tab[aria-selected="true"] {
+    color: var(--accent) !important;
+    border-bottom-color: var(--accent) !important;
+}
+
+/* --------------------------------------------------------------------------
+   11. Sibling Navigation & Comments
+   -------------------------------------------------------------------------- */
+#sibling-navigation {
+    opacity: 1;
+    row-gap: 12px;
+    align-items: stretch;
+}
+
+#sibling-navigation a {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 10px 14px;
+    height: 100%;
+    box-sizing: border-box;
+    color: var(--text-primary);
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+/* Keep Korean words intact; "anywhere" still lets long unbroken strings shrink inside the flex row */
+#sibling-navigation .icon-list-item,
+#sibling-navigation .icon-list-item span {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+#sibling-navigation a:hover,
+#sibling-navigation a:focus-visible {
+    background-color: var(--accent-soft);
+    border-color: var(--accent);
+    text-decoration: none;
+}
+
+/* Dark copies on the comment rules below: needed, BookStack's html.dark-mode .tab-container tab buttons,
+   .comment-box and .button.outline (incl. :hover) set colors. */
+/* Comments Area */
+.comments-container [role="tab"],
+html.dark-mode .comments-container [role="tab"] {
+    color: var(--text-muted);
+}
+
+.comments-container [role="tab"][aria-selected="true"],
+html.dark-mode .comments-container [role="tab"][aria-selected="true"] {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+}
+
+.comments-container .comment-box,
+html.dark-mode .comments-container .comment-box {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+}
+
+.comments-container .button.outline,
+html.dark-mode .comments-container .button.outline {
+    border-color: var(--border-subtle);
+    color: var(--text-primary);
+    border-radius: 10px;
+    background-color: var(--bg-surface);
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.comments-container .button.outline:hover,
+html.dark-mode .comments-container .button.outline:hover {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+}
+
+/* ==========================================================================
+   Listings, Search, Forms & Editors (Sections 12-23)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   12. Shelves, Books & Chapters (Grid Cards, Book Contents, Sort, Tags, Pager)
+   -------------------------------------------------------------------------- */
+
+/* Page & Listing Headings (Unified 2rem / 32px Top-Level H1 Across Shelves, Books, Chapters & Pages) */
+.list-heading,
+main.content-wrap > h1,
+main.content-wrap .flex-container-row > h1,
+/* Dark copy: needed, BookStack's html.dark-mode h1 sets color. */
+html.dark-mode .list-heading {
+    color: var(--text-primary);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+h1.list-heading,
+main.content-wrap > h1,
+main.content-wrap .flex-container-row > h1 {
+    font-size: 2rem;
+    line-height: 1.3;
+    margin-top: 0;
+}
+
+.content-wrap > h1 {
+    margin-bottom: 1.15rem;
+}
+
+/* Unified Listing Header Bar for /shelves, /books & Shelf Detail (Desktop, Tablet & Mobile Parity).
+   [markup] matched by its direct children: h1 and the sort-control wrapper */
+main.content-wrap.card > .grid.half.v-center:has(> h1.list-heading),
+main.content-wrap.card > .flex-container-row:has(> h1):has(> div > .list-sort-container) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-bottom: 24px;
+}
+
+main.content-wrap.card > .grid.half.v-center:has(> h1.list-heading) > h1.list-heading,
+main.content-wrap.card > .flex-container-row:has(> h1):has(> div > .list-sort-container) > h1 {
+    margin: 0 !important;
+}
+
+main.content-wrap.card > .grid.half.v-center:has(> h1.list-heading) > div,
+main.content-wrap.card > .flex-container-row:has(> h1):has(> div > .list-sort-container) > div {
+    margin: 0 !important;
+    text-align: right;
+}
+
+/* Drop the empty flex spacer between the shelf title and sort control */
+main.content-wrap.card > .flex-container-row:has(> h1):has(> div > .list-sort-container) > div:empty {
+    display: none;
+}
+
+@media screen and (max-width: 600px) {
+    main.content-wrap.card > .grid.half.v-center:has(> h1.list-heading),
+    main.content-wrap.card > .flex-container-row:has(> h1):has(> div > .list-sort-container) {
+        flex-direction: column;
+        align-items: flex-start;
+        margin-bottom: 20px;
+    }
+
+    main.content-wrap.card > .grid.half.v-center:has(> h1.list-heading) > div,
+    main.content-wrap.card > .flex-container-row:has(> h1):has(> div > .list-sort-container) > div {
+        text-align: left !important;
+    }
+}
+
+/* Grid View Cards (Shelves & Books — Framed / Matte-Board Style, No Lift on Hover) */
+a.grid-card,
+.grid-card,
+/* Dark copy: needed, BookStack's html.dark-mode .grid-card sets border-color. */
+html.dark-mode a.grid-card,
+html.dark-mode .grid-card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--grid-frame-bg);
+    border: 1px solid var(--grid-frame-border);
+    border-radius: 18px;
+    padding: 10px 10px 4px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* Remove legacy duplicate margin-bottom inside CSS Grid containers (keeps uniform 24px x 24px gap) */
+.grid a.grid-card,
+.grid .grid-card {
+    margin-bottom: 0;
+}
+
+a.grid-card:hover,
+a.grid-card:focus-visible,
+.grid-card:hover,
+.grid-card:focus-visible,
+/* Dark copy: needed, BookStack's html.dark-mode .grid-card:hover sets box-shadow. */
+html.dark-mode a.grid-card:hover,
+html.dark-mode a.grid-card:focus-visible {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-card);
+    color: var(--text-primary);
+    transform: none;
+    text-decoration: none;
+}
+
+a.grid-card .featured-image-container-wrap {
+    border-radius: 11px 11px 0 0;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+/* Dark Mode Default Solid Covers (Grid View & List View): dynamically derive calm cover tones (40% entity + 60% surface) without dimming icons */
+html.dark-mode .grid-card .bg-book.featured-image-container-wrap,
+html.dark-mode .entity-list-item-image.bg-book {
+    background-color: color-mix(in srgb, var(--color-book) 40%, var(--bg-surface) 60%);
+}
+
+html.dark-mode .grid-card .bg-bookshelf.featured-image-container-wrap,
+html.dark-mode .entity-list-item-image.bg-bookshelf {
+    background-color: color-mix(in srgb, var(--color-bookshelf) 40%, var(--bg-surface) 60%);
+}
+
+a.grid-card .grid-card-content,
+.grid-card .grid-card-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 90px;
+    background-color: var(--grid-inner-bg);
+    border-radius: 0 0 11px 11px;
+    padding: 16px 16px 18px;
+    box-shadow: var(--grid-inner-shadow);
+}
+
+a.grid-card .grid-card-content h2 {
+    color: var(--text-primary);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.38;
+    transition: color 0.15s ease;
+}
+
+a.grid-card:hover .grid-card-content h2 {
+    color: var(--accent);
+}
+
+a.grid-card .grid-card-content p {
+    color: var(--text-muted) !important;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    min-height: 1.55em;
+}
+
+/* Equal specificity in Light & Dark beats BookStack's `.grid-card-content + .grid-card-footer { padding-top: 0 }` */
+a.grid-card .grid-card-footer,
+a.grid-card .grid-card-content + .grid-card-footer {
+    background-color: transparent;
+    border-top: none;
+    padding: 10px 6px 8px;
+    color: var(--text-muted) !important;
+}
+
+a.grid-card .grid-card-footer p {
+    color: var(--text-muted) !important;
+    font-size: 0.76rem;
+    line-height: 1.45;
+    margin: 0 0 2px;
+}
+
+a.grid-card .grid-card-footer p:last-child {
+    margin-bottom: 0;
+}
+
+a.grid-card .grid-card-footer svg {
+    fill: currentColor;
+    opacity: 0.78;
+}
+
+/* Unified List View — Shelves & Books ONLY (Scoped away from Home `.compact`, `.book-contents`, & `.entity-selector`).
+   The same long selector prefix is repeated in every rule down to the Shelf Book Chips; keep them in sync.
+   :is(a.shelf, a.book) has the same specificity as a.shelf or a.book alone. */
+main.content-wrap.card:not(:has(.entity-selector)) .entity-list:not(.compact):not(.book-contents, .book-contents *) :is(a.shelf, a.book).entity-list-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    min-height: 82px;
+    padding: 11px 14px;
+    margin-bottom: 4px;
+    border-radius: 12px;
+    border-bottom: none;
+    background-color: transparent;
+    transition: background-color 0.16s ease;
+}
+
+/* Beat BookStack's `.card .entity-list-item:not(...):hover { border-radius: 0 }` on Shelves & Books List View */
+main.content-wrap.card:not(:has(.entity-selector)) .entity-list:not(.compact):not(.book-contents, .book-contents *) :is(a.shelf, a.book).entity-list-item:not(.no-hover):hover,
+main.content-wrap.card:not(:has(.entity-selector)) .entity-list:not(.compact):not(.book-contents, .book-contents *) :is(a.shelf, a.book).entity-list-item:not(.no-hover):focus-visible {
+    background-color: var(--accent-soft);
+    border-radius: 12px;
+    text-decoration: none;
+}
+
+/* Fixed-Height Thumbnail (Never Collapses When Description Is Empty) */
+main.content-wrap.card:not(:has(.entity-selector)) .entity-list:not(.compact):not(.book-contents, .book-contents *) :is(a.shelf, a.book).entity-list-item .entity-list-item-image {
+    width: 96px;
+    min-width: 96px;
+    height: 60px;
+    min-height: 60px;
+    flex: 0 0 96px;
+    margin: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+}
+
+@media screen and (max-width: 520px) {
+    main.content-wrap.card:not(:has(.entity-selector)) .entity-list:not(.compact):not(.book-contents, .book-contents *) :is(a.shelf, a.book).entity-list-item .entity-list-item-image {
+        width: 72px;
+        min-width: 72px;
+        height: 52px;
+        min-height: 52px;
+        flex: 0 0 72px;
+    }
+}
+
+/* Uniform Top-Aligned Title & Description Slot (Neutralizes `.py-xs` and `.mb-s`) */
+main.content-wrap.card:not(:has(.entity-selector)) .entity-list:not(.compact):not(.book-contents, .book-contents *) :is(a.shelf, a.book).entity-list-item .content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 5px 0 0 !important;
+    gap: 4px;
+}
+
+main.content-wrap.card:not(:has(.entity-selector)) .entity-list:not(.compact):not(.book-contents, .book-contents *) :is(a.shelf, a.book).entity-list-item .entity-list-item-name {
+    margin: 0 !important;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.4;
+    color: var(--text-primary);
+}
+
+main.content-wrap.card:not(:has(.entity-selector)) .entity-list:not(.compact):not(.book-contents, .book-contents *) :is(a.shelf, a.book).entity-list-item:hover .entity-list-item-name {
+    color: var(--accent);
+}
+
+main.content-wrap.card:not(:has(.entity-selector)) .entity-list:not(.compact):not(.book-contents, .book-contents *) :is(a.shelf, a.book).entity-list-item .entity-item-snippet {
+    min-height: 21px;
+}
+
+main.content-wrap.card:not(:has(.entity-selector)) .entity-list:not(.compact):not(.book-contents, .book-contents *) :is(a.shelf, a.book).entity-list-item .entity-item-snippet p {
+    margin: 0 !important;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--text-muted) !important;
+}
+
+/* Shelf Book Chips (Soft Matte Chip with Crisp Hover, Left-Aligned, No ::after Wash) */
+.entity-shelf-books.entity-list-item-children {
+    padding: 6px 14px 4px;
+    margin-top: 2px;
+    margin-left: 0;
+    margin-right: 0;
+    gap: 8px 10px;
+}
+
+.entity-shelf-books a.entity-chip::before,
+.entity-shelf-books a.entity-chip::after {
+    display: none;
+    content: none;
+}
+
+.entity-shelf-books a.entity-chip,
+.entity-shelf-books a.entity-chip.text-book {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+    min-height: 36px;
+    height: auto;
+    padding: 7px 12px;
+    border-radius: 9px;
+    background-color: var(--chip-bg);
+    border: 1px solid var(--chip-border);
+    color: var(--text-primary) !important;
+    font-size: 0.84rem;
+    font-weight: 400;
+    line-height: 1.35;
+    opacity: 1;
+    text-decoration: none;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.entity-shelf-books a.entity-chip svg,
+.entity-shelf-books a.entity-chip.text-book svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    color: var(--color-book) !important;
+    fill: currentColor !important;
+    margin-right: 0;
+    transition: color 0.16s ease;
+}
+
+.entity-shelf-books a.entity-chip:hover,
+.entity-shelf-books a.entity-chip:focus-visible,
+.entity-shelf-books a.entity-chip.text-book:hover,
+.entity-shelf-books a.entity-chip.text-book:focus-visible {
+    background-color: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent) !important;
+    opacity: 1;
+    text-decoration: none;
+}
+
+.entity-shelf-books a.entity-chip:hover svg,
+.entity-shelf-books a.entity-chip:focus-visible svg,
+.entity-shelf-books a.entity-chip.text-book:hover svg,
+.entity-shelf-books a.entity-chip.text-book:focus-visible svg {
+    color: var(--accent) !important;
+}
+
+/* Book & Chapter Contents List (Soft Chapter Group, Zero Thick Color Bars) */
+
+/* Remove BookStack's native vertical entity bars inside .book-contents and restore crisp SVG icons */
+.book-contents .entity-list-item::before,
+.book-contents .entity-list-item::after,
+.book-contents .chapter-expansion::before,
+.book-contents .chapter-expansion::after,
+.book-contents .entity-list-item .icon::after {
+    display: none !important;
+    content: none !important;
+}
+
+.book-contents .entity-list-item .icon {
+    width: 24px;
+    min-width: 24px;
+    height: 22px;
+    border-radius: 999px;
+    place-self: flex-start;
+    align-self: flex-start;
+    margin-top: 0;
+    margin-inline-end: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.book-contents .entity-list-item .icon svg {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+}
+
+.book-contents .chapter-expansion .entity-list-item .icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.book-contents .entity-list-item > .content,
+.book-contents .chapter-expansion > .content,
+.book-contents .chapter-expansion .entity-list-item-children,
+.book-contents .chapter-expansion .entity-list {
+    border-left: none !important;
+    padding-left: 0 !important;
+    padding-inline-start: 0 !important;
+    margin-left: 0 !important;
+    margin-inline-start: 0 !important;
+}
+
+/* Top-level standalone pages, empty chapters & search results */
+.book-contents .entity-list-item,
+/* Dark copy: needed, BookStack's html.dark-mode .entity-list-item:focus sets background-color. */
+html.dark-mode .book-contents .entity-list-item {
+    gap: 10px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 13px 16px;
+    margin-bottom: 10px;
+    transition: background-color 0.16s ease;
+}
+
+/* Keep bordered rows clear of the card edge on small screens (BookStack default is -16px) */
+@media screen and (max-width: 600px) {
+    .entity-list.book-contents,
+    .book-contents > .entity-list {
+        margin-inline: -8px;
+    }
+}
+
+/* Calm borderless-feeling hover matching Home / Shelves / Books (no flashing green outline) */
+.book-contents .entity-list-item:not(.no-hover):hover,
+.book-contents .entity-list-item:not(.no-hover):focus-visible,
+/* Dark copy: needed, BookStack's html.dark-mode .entity-list-item:not(.no-hover):hover sets background-color. */
+html.dark-mode .book-contents .entity-list-item:not(.no-hover):hover,
+html.dark-mode .book-contents .entity-list-item:not(.no-hover):focus-visible {
+    background-color: var(--accent-soft);
+    border-color: var(--border-subtle);
+    border-radius: 12px;
+    text-decoration: none;
+}
+
+/* Chapter With Children — Top Half of Unified Soft Chapter Group */
+.book-contents .chapter.entity-list-item.has-children,
+.book-contents .chapter.entity-list-item.has-children:not(.no-hover):hover,
+.book-contents .chapter.entity-list-item.has-children:not(.no-hover):focus-visible {
+    border: 1px solid var(--border-subtle);
+    border-bottom: none;
+    border-radius: 14px 14px 0 0;
+    padding: 14px 16px 10px;
+    margin-bottom: 0;
+}
+
+/* Chapter Expansion — Bottom Half of Unified Soft Chapter Group */
+.book-contents .chapter-expansion {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-top: none;
+    border-radius: 0 0 14px 14px;
+    margin-top: 0;
+    margin-bottom: 14px;
+    padding: 2px 16px 14px 50px;
+}
+
+/* Hide redundant decorative page icon beside "문서 N개" toggle */
+.book-contents .chapter-expansion > .icon {
+    display: none;
+}
+
+/* Modern Compact Pill Toggle ("문서 5개") — Zero Dotted Click Outline, Equal Light/Dark Height */
+.book-contents .entity-list-item + .chapter-expansion .chapter-contents-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    padding: 5px 12px 5px 9px;
+    border-radius: 8px;
+    background-color: var(--chip-bg);
+    border: 1px solid var(--chip-border);
+    color: var(--text-muted) !important;
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.3;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.book-contents .entity-list-item + .chapter-expansion .chapter-contents-toggle:hover {
+    background-color: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent) !important;
+}
+
+.book-contents .entity-list-item + .chapter-expansion .chapter-contents-toggle:focus:not(:focus-visible) {
+    outline: none !important;
+}
+
+.book-contents .entity-list-item + .chapter-expansion .chapter-contents-toggle:focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 2px;
+}
+
+.book-contents .entity-list-item + .chapter-expansion .chapter-contents-toggle svg {
+    fill: currentColor;
+    transition: transform 0.18s ease;
+}
+
+/* Single Subtle Tree Guide Line Aligned Directly Under Chapter Title & Toggle */
+.book-contents .chapter-expansion .inset-list.chapter-contents-list {
+    margin-top: 10px;
+    margin-left: 0 !important;
+    margin-inline-start: 0 !important;
+    padding-left: 8px !important;
+    padding-inline-start: 8px !important;
+    border-left: 1px solid var(--border-subtle);
+}
+
+/* Nested Child Pages — Clean Borderless 12px Rows Offset Right of Tree Line (Never Covers Guide Line) */
+.book-contents .chapter-expansion .entity-list-item,
+/* Dark copy: needed, beats the dark copy of .book-contents .entity-list-item above. */
+html.dark-mode .book-contents .chapter-expansion .entity-list-item {
+    background-color: transparent;
+    border: none;
+    border-radius: 12px;
+    margin: 0 0 3px 0 !important;
+    margin-inline: 0 !important;
+    padding: 9px 12px;
+}
+
+.book-contents .chapter-expansion .entity-list-item:not(.no-hover):hover,
+.book-contents .chapter-expansion .entity-list-item:not(.no-hover):focus-visible,
+/* Dark copy: needed, beats the dark copy of .book-contents .entity-list-item:hover above. */
+html.dark-mode .book-contents .chapter-expansion .entity-list-item:not(.no-hover):hover,
+html.dark-mode .book-contents .chapter-expansion .entity-list-item:not(.no-hover):focus-visible {
+    background-color: var(--accent-soft);
+    border: none;
+    border-radius: 12px;
+}
+
+.book-contents .chapter-expansion .entity-list-item .entity-list-item-name {
+    font-size: 0.93rem;
+    font-weight: 500;
+}
+
+/* Dark copies on the sort rules below: needed, BookStack's html.dark-mode .list-sort-container .list-sort,
+   .list-sort-label, .list-sort-toggle and .list-sort-dir set colors. The border-right/radius and :hover
+   copies beat the dark copy of the toggle/dir rule. */
+/* Sort Control Bar */
+.list-sort-container .list-sort-label,
+html.dark-mode .list-sort-container .list-sort-label {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+/* .list-sort-container is required to beat BookStack's own 2px / 4px / gray border rules */
+.list-sort-container .list-sort,
+html.dark-mode .list-sort-container .list-sort {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+}
+
+.list-sort .list-sort-toggle,
+.list-sort .list-sort-dir,
+html.dark-mode .list-sort .list-sort-toggle,
+html.dark-mode .list-sort .list-sort-dir {
+    background-color: transparent;
+    border: none;
+    color: var(--text-primary);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.list-sort .list-sort-toggle,
+html.dark-mode .list-sort .list-sort-toggle {
+    border-right: 1px solid var(--border-subtle);
+    border-radius: 9px 0 0 9px;
+}
+
+.list-sort .list-sort-dir {
+    border-radius: 0 9px 9px 0;
+}
+
+.list-sort .list-sort-toggle:hover,
+.list-sort .list-sort-dir:hover,
+html.dark-mode .list-sort .list-sort-toggle:hover,
+html.dark-mode .list-sort .list-sort-dir:hover {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+}
+
+.list-sort .list-sort-type > .dropdown-menu {
+    top: calc(100% + 6px) !important;
+    margin-top: 0 !important;
+}
+
+/* Dark copies on the tag rules below: needed, BookStack's html.dark-mode .tag-item, .tag-item a(:hover)
+   and .tag-item .tag-value set colors. */
+/* Tag Pills */
+.tag-item,
+.tag-item.primary-background-light,
+html.dark-mode .tag-item,
+html.dark-mode .tag-item.primary-background-light {
+    background-color: var(--accent-soft) !important;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    overflow: hidden;
+    font-size: 0.8rem;
+}
+
+.tag-item .tag-name,
+.tag-item .tag-value,
+.tag-item a,
+html.dark-mode .tag-item a {
+    color: var(--text-primary);
+}
+
+.tag-item .tag-value,
+html.dark-mode .tag-item .tag-value {
+    background-color: var(--bg-surface);
+    border-left: 1px solid var(--border-subtle);
+}
+
+.tag-item a:hover,
+html.dark-mode .tag-item a:hover {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+/* Pagination (Minimal Borderless Style Matching Sidebar Selected Green vs Neutral Hover) */
+ul.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0;
+    margin: 24px 0 4px;
+    list-style: none;
+}
+
+/* Top pagination paired with a right-side Sort control aligns flush-left */
+.flex-container-row.justify-space-between ul.pagination {
+    justify-content: flex-start;
+    margin: 0;
+}
+
+ul.pagination li,
+ul.pagination li.active.primary-background {
+    background-color: transparent !important;
+    border: none;
+    margin: 0;
+    padding: 0;
+}
+
+ul.pagination li a,
+ul.pagination li span,
+ul.pagination li:first-child a,
+ul.pagination li:first-child span,
+ul.pagination li:last-child a,
+ul.pagination li:last-child span,
+/* Dark copy: needed, BookStack's html.dark-mode ul.pagination a/span sets color and border-color. The :hover,
+       .active and .disabled copies below beat this copy (.active also beats BookStack's own). */
+html.dark-mode ul.pagination li a,
+html.dark-mode ul.pagination li span,
+html.dark-mode ul.pagination li:first-child a,
+html.dark-mode ul.pagination li:first-child span,
+html.dark-mode ul.pagination li:last-child a,
+html.dark-mode ul.pagination li:last-child span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    margin: 0;
+    margin-inline-start: 0;
+    margin-block-end: 0;
+    background-color: transparent;
+    border: none;
+    border-radius: 10px;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-weight: 400;
+    line-height: 1;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* Neutral Gray Hover (Matches #book-tree Sidebar Hover) */
+ul.pagination li a:hover,
+ul.pagination li a:focus-visible,
+html.dark-mode ul.pagination li a:hover,
+html.dark-mode ul.pagination li a:focus-visible {
+    background-color: var(--sidebar-hover-bg);
+    border: none;
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+/* Active Current Page — Soft Sage Green Tint + Accent Text (Matches #book-tree .selected) */
+ul.pagination li.active span,
+ul.pagination li.active a,
+ul.pagination li.active.primary-background span,
+html.dark-mode ul.pagination li.active span,
+html.dark-mode ul.pagination li.active a,
+html.dark-mode ul.pagination li.active.primary-background span {
+    background-color: var(--accent-soft);
+    border: none;
+    border-radius: 10px;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* Disabled Arrow / Ellipsis */
+ul.pagination li.disabled span,
+html.dark-mode ul.pagination li.disabled span {
+    background-color: transparent;
+    border: none;
+    color: var(--text-muted);
+    opacity: 0.42;
+    cursor: default;
+}
+
+/* --------------------------------------------------------------------------
+   13. Search Page (#search-system)
+   -------------------------------------------------------------------------- */
+#search-system h5,
+#search-system h6 {
+    color: var(--text-muted);
+    font-weight: 700;
+}
+
+#search-system .search-box.flexible {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+}
+
+#search-system .search-box.flexible:focus-within {
+    background-color: var(--bg-surface);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+#search-system .search-box.flexible input {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    color: var(--text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   14. Forms, Settings, Account, Login & Global Dropdowns / Modals
+   -------------------------------------------------------------------------- */
+hr,
+.card hr,
+/* Dark copy: needed, BookStack's html.dark-mode hr sets background. */
+html.dark-mode hr,
+html.dark-mode .card hr {
+    border: 0;
+    border-top: 1px solid var(--border-subtle);
+    background-color: transparent;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--accent);
+}
+
+input[type="text"]:not(#header-search-box-input),
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="url"],
+input[type="search"],
+input[type="date"],
+select,
+textarea:not(#markdown-editor-input),
+.editor-form-field-input,
+/* Dark copy: needed, BookStack's html.dark-mode input[type=...], select and .editor-form-field-input set
+   background-color, border-color and color (the text-input and textarea selectors win by id and need no copy). */
+html.dark-mode input[type="email"],
+html.dark-mode input[type="password"],
+html.dark-mode input[type="number"],
+html.dark-mode input[type="url"],
+html.dark-mode input[type="search"],
+html.dark-mode input[type="date"],
+html.dark-mode select,
+html.dark-mode .editor-form-field-input {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    color: var(--text-primary);
+    transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+input[type="text"]:not(#header-search-box-input):focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+input[type="url"]:focus,
+input[type="search"]:focus,
+input[type="date"]:focus,
+select:focus,
+textarea:not(#markdown-editor-input):focus,
+.editor-form-field-input:focus,
+/* Dark copy: needed, beats the dark copies of the input rule above. */
+html.dark-mode input[type="email"]:focus,
+html.dark-mode input[type="password"]:focus,
+html.dark-mode input[type="number"]:focus,
+html.dark-mode input[type="url"]:focus,
+html.dark-mode input[type="search"]:focus,
+html.dark-mode input[type="date"]:focus,
+html.dark-mode select:focus,
+html.dark-mode .editor-form-field-input:focus {
+    background-color: var(--bg-surface);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    outline: none;
+}
+
+/* Remove harsh light-mode striped pattern on disabled inputs (especially Dark Mode) */
+input[disabled],
+textarea[disabled],
+select[disabled],
+/* Dark copy: needed, BookStack's html.dark-mode input/select rules and the input dark copies above set background-color. */
+html.dark-mode input[disabled],
+html.dark-mode textarea[disabled],
+html.dark-mode select[disabled] {
+    background-image: none !important;
+    background-color: var(--bg-subtle);
+    color: var(--text-muted);
+    opacity: 0.72;
+    cursor: not-allowed;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+}
+
+label,
+.setting-list-label,
+/* Dark copy: needed, BookStack's html.dark-mode label and .setting-list-label set color. */
+html.dark-mode label,
+html.dark-mode .setting-list-label {
+    color: var(--text-primary);
+}
+
+.setting-list > div,
+.setting-list-row,
+/* Dark copy kept (no visible effect): without it only the computed border color of the last row changes,
+   and that border is none (BookStack's .setting-list>div:last-child). */
+html.dark-mode .setting-list > div {
+    border-bottom-color: var(--border-subtle);
+}
+
+/* Settings & Account Navigation Lists */
+.active-link-list a,
+.active-link-list.in-sidebar a,
+/* Dark copy: needed, BookStack's html.dark-mode .active-link-list a:not(.active) sets color. */
+html.dark-mode .active-link-list a,
+html.dark-mode .active-link-list.in-sidebar a {
+    color: var(--text-muted);
+    border-radius: 10px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.active-link-list a svg {
+    color: currentColor;
+    fill: currentColor;
+}
+
+.active-link-list a:hover,
+.active-link-list a:focus-visible,
+.active-link-list.in-sidebar a:hover,
+.active-link-list.in-sidebar a:focus-visible,
+/* Dark copy: needed, BookStack's html.dark-mode .active-link-list a:hover and a:not(.active) set background-color and color. */
+html.dark-mode .active-link-list a:hover,
+html.dark-mode .active-link-list a:focus-visible,
+html.dark-mode .active-link-list.in-sidebar a:hover,
+html.dark-mode .active-link-list.in-sidebar a:focus-visible {
+    background-color: var(--accent-soft);
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.active-link-list a.active,
+.active-link-list.in-sidebar a.active,
+/* Dark copy: needed, BookStack's html.dark-mode .active-link-list.in-sidebar a.active sets background-color. */
+html.dark-mode .active-link-list a.active,
+html.dark-mode .active-link-list.in-sidebar a.active {
+    background-color: var(--accent-soft);
+    border-radius: 10px;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* General Dropdown Menus (Sort, Settings, Editor Toolbar, etc.) */
+.dropdown-menu,
+/* Dark copy: needed, BookStack's html.dark-mode .dropdown-menu sets background-color and color. */
+html.dark-mode .dropdown-menu {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    box-shadow: var(--shadow-dropdown);
+    color: var(--text-primary);
+}
+
+.dropdown-menu .text-item,
+.dropdown-menu .icon-item,
+.dropdown-menu .label-item,
+/* Dark copy: needed, BookStack's html.dark-mode .dropdown-menu .text-item/.icon-item/.label-item set color. */
+html.dark-mode .dropdown-menu .text-item,
+html.dark-mode .dropdown-menu .icon-item,
+html.dark-mode .dropdown-menu .label-item {
+    color: var(--text-primary);
+    border-radius: 8px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dropdown-menu .text-item:hover,
+.dropdown-menu .icon-item:hover,
+.dropdown-menu .label-item:hover,
+.dropdown-menu li.active > a,
+/* Dark copy: needed, beats the dark copies of the item rule above. */
+html.dark-mode .dropdown-menu .text-item:hover,
+html.dark-mode .dropdown-menu .icon-item:hover,
+html.dark-mode .dropdown-menu .label-item:hover,
+html.dark-mode .dropdown-menu li.active > a {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    text-decoration: none;
+}
+
+/* Modals / Popups */
+.popup-body,
+/* Dark copy: needed, BookStack's html.dark-mode .popup-body sets background-color. */
+html.dark-mode .popup-body {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    box-shadow: var(--shadow-dropdown);
+    color: var(--text-primary);
+}
+
+.popup-header {
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.popup-footer {
+    background-color: var(--bg-subtle);
+    border-top: 1px solid var(--border-subtle);
+}
+
+/* --------------------------------------------------------------------------
+   15. Page Editor Top Toolbar (Floating Transparent Bar on Canvas) & Editor Surfaces
+   -------------------------------------------------------------------------- */
+.toolbar.page-edit-toolbar,
+.page-edit-toolbar {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    color: var(--text-primary);
+}
+
+/* Show the toolbar scrollbar only when its content overflows (BookStack forces overflow-x: scroll) */
+@media screen and (max-width: 600px) {
+    .page-edit-toolbar {
+        overflow-x: auto;
+    }
+}
+
+.page-edit-toolbar .icon-list-item,
+.page-edit-toolbar .icon-list-item.text-link {
+    color: var(--text-primary) !important;
+    border-radius: 8px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.page-edit-toolbar .icon-list-item:focus:not(:focus-visible),
+.page-edit-toolbar .icon-list-item.text-link:focus:not(:focus-visible) {
+    outline: none !important;
+}
+
+.page-edit-toolbar .icon-list-item:hover,
+.page-edit-toolbar .icon-list-item:focus-visible,
+.page-edit-toolbar .icon-list-item.text-link:hover,
+.page-edit-toolbar .icon-list-item.text-link:focus-visible,
+/* Dark copy: needed, BookStack's html.dark-mode .icon-list-item:not(.no-hover):hover sets background-color. */
+html.dark-mode .page-edit-toolbar .icon-list-item:hover,
+html.dark-mode .page-edit-toolbar .icon-list-item.text-link:hover {
+    background-color: var(--accent-soft);
+    border-radius: 8px; /* beats BookStack's 4px .icon-list-item:not(.no-hover):hover */
+    color: var(--accent) !important;
+    text-decoration: none;
+}
+
+.page-edit-toolbar #save-button {
+    color: var(--accent) !important;
+    font-weight: 600;
+}
+
+.page-edit-toolbar #save-button svg {
+    fill: var(--accent) !important;
+    color: var(--accent) !important;
+}
+
+/* Unified Page Editor Surface & Full-Width Title Bar (WYSIWYG + Markdown) */
+.page-editor-page-area,
+/* Dark copy: needed, BookStack's html.dark-mode .page-editor-page-area sets background-color. */
+html.dark-mode .page-editor-page-area {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+}
+
+.page-editor .title-input.page-title {
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+    transition: border-bottom-color 0.16s ease;
+}
+
+.page-editor .title-input.page-title:focus-within {
+    border-bottom-color: color-mix(in srgb, var(--accent) 45%, var(--border-subtle));
+}
+
+/* Keep Edit Page title input seamless & transparent (beats :not(#id) specificity) */
+.title-input.page-title input#name[type="text"] {
+    background-color: transparent;
+    border: none;
+    border-bottom: none;
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--text-primary);
+}
+
+.title-input.page-title input#name[type="text"]:focus {
+    background-color: transparent;
+    border: none;
+    border-bottom: none;
+    box-shadow: none;
+    outline: none;
+}
+
+/* WYSIWYG (Lexical) Editor Surface & Toolbar (Strictly Scoped Away From #markdown-editor).
+   [markup] the toolbar is matched as the first div inside .editor-container */
+[component="wysiwyg-editor"] .editor-container,
+/* Dark copy: needed, BookStack's html.dark-mode .editor-container sets background-color. */
+html.dark-mode [component="wysiwyg-editor"] .editor-container {
+    background-color: var(--bg-surface);
+    border: none;
+}
+
+[component="wysiwyg-editor"] .editor-container > div:first-child,
+[component="wysiwyg-editor"] .editor-toolbar,
+/* Dark copy: needed, BookStack's html.dark-mode .editor-toolbar sets background-color and border-color. */
+html.dark-mode [component="wysiwyg-editor"] .editor-toolbar {
+    background-color: var(--bg-subtle);
+    border-top: none;
+    border-bottom: 1px solid var(--border-subtle) !important;
+}
+
+[component="wysiwyg-editor"] .editor-container > div:first-child div,
+[component="wysiwyg-editor"] .editor-toolbar > div,
+[component="wysiwyg-editor"] .editor-toolbar .editor-toolbar-group {
+    border-color: var(--border-subtle) !important;
+}
+
+[component="wysiwyg-editor"] .editor-content-wrap,
+[component="wysiwyg-editor"] .editor-content-area {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+}
+
+/* Active buttons & open menu items (BookStack hardcodes light blue / gray here) */
+[component="wysiwyg-editor"] .editor-button-active,
+[component="wysiwyg-editor"] .editor-button-active:hover,
+/* Dark copy: needed, BookStack's html.dark-mode .editor-button-active(:hover) sets background-color. */
+html.dark-mode [component="wysiwyg-editor"] .editor-button-active,
+html.dark-mode [component="wysiwyg-editor"] .editor-button-active:hover {
+    background-color: var(--accent-soft);
+}
+
+/* Right Floating Editor Toolbox Strip */
+.editor-toolbox {
+    background-color: var(--bg-surface);
+    border-color: var(--border-subtle);
+}
+
+/* Markdown Split-Pane Sub-Toolbar (Editor / Preview header strips) */
+#markdown-editor .editor-toolbar {
+    background-color: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+}
+
+#markdown-editor .editor-toolbar .text-button {
+    color: var(--text-muted);
+}
+
+#markdown-editor .editor-toolbar .text-button:hover {
+    color: var(--accent);
+}
+
+/* Markdown Code Input Surface (CodeMirror syntax token colors stay untouched) */
+#markdown-editor .cm-editor,
+#markdown-editor .cm-editor .cm-gutters {
+    background-color: var(--bg-surface);
+}
+
+#markdown-editor .cm-editor .cm-gutters {
+    border-right: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+}
+
+/* Plain-text Markdown editor (textarea).
+   Dark copy: needed, BookStack's html.dark-mode #markdown-editor #markdown-editor-input sets background-color. */
+#markdown-editor #markdown-editor-input,
+html.dark-mode #markdown-editor #markdown-editor-input {
+    background-color: var(--bg-surface);
+}
+
+/* Translucent tint keeps the text selection layer visible underneath */
+#markdown-editor .cm-editor .cm-activeLine,
+#markdown-editor .cm-editor .cm-activeLineGutter {
+    background-color: var(--sidebar-hover-bg);
+}
+
+/* --------------------------------------------------------------------------
+   16. Back-to-Top Floating Button (Warm Surface Auto-Width Pill)
+   - Language-adaptive width via width: auto + max-width transition
+   - Hides BookStack's outer SVG progress ring (prevents stuck-ring core bug)
+   - Removes dotted click focus ring while preserving keyboard :focus-visible
+   -------------------------------------------------------------------------- */
+.back-to-top-container .back-to-top-progress {
+    display: none !important;
+}
+
+.back-to-top-container .back-to-top {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    min-width: 40px;
+    max-width: 40px;
+    height: 40px;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    color: var(--text-muted);
+    fill: currentColor;
+    box-shadow: var(--shadow-float);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1;
+    opacity: 1 !important;
+    transition:
+        max-width 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.back-to-top-container .back-to-top .inner {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.back-to-top-container .back-to-top .inner svg.svg-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    margin: 0 9px;
+    fill: currentColor;
+    color: currentColor;
+}
+
+.back-to-top-container .back-to-top .inner span {
+    display: inline-block;
+    padding: 0 15px 0 0;
+    margin-left: -3px;
+    color: inherit;
+    opacity: 0;
+    white-space: nowrap;
+    transition: opacity 150ms ease;
+}
+
+.back-to-top-container .back-to-top:hover {
+    width: auto;
+    max-width: 220px;
+    background-color: var(--bg-surface);
+    background-image: linear-gradient(var(--accent-soft), var(--accent-soft));
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border-subtle));
+    color: var(--accent);
+    box-shadow: var(--shadow-float-hover);
+    opacity: 1 !important;
+}
+
+.back-to-top-container .back-to-top:hover .inner span {
+    opacity: 1;
+}
+
+.back-to-top-container .back-to-top:focus:not(:focus-visible) {
+    outline: none !important;
+}
+
+.back-to-top-container .back-to-top:focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 2px;
+}
+
+@media (hover: none) {
+    .back-to-top-container .back-to-top:hover {
+        max-width: 40px;
+    }
+
+    .back-to-top-container .back-to-top:hover .inner span {
+        opacity: 0;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   17. Global & Container Scrollbars (6px Slim Floating Capsule)
+   - 12px scrollbar - 3px transparent thumb border on each side = 6px visible thumb
+   - Removes OS arrow buttons & opaque track column to soften header edge
+   - Applies to root window + code blocks, sidebars, and popups
+   - Uses @supports guard so Chromium keeps ::-webkit-scrollbar while Firefox
+     gracefully receives standard scrollbar-width: thin
+   - The same target list is repeated in every block of this section (size,
+     button, track, corner, thumb, hover, active, @supports). Keep them in sync.
+     .dropdown-search-list is only in the size list here; its button / track /
+     thumb rules are in section 20.
+   -------------------------------------------------------------------------- */
+html::-webkit-scrollbar,
+.page-content pre::-webkit-scrollbar,
+.page-content .cm-scroller::-webkit-scrollbar,
+#markdown-editor .cm-scroller::-webkit-scrollbar,
+#markdown-editor-input::-webkit-scrollbar,
+.image-manager-content::-webkit-scrollbar,
+.image-manager-sidebar::-webkit-scrollbar,
+.tri-layout-left::-webkit-scrollbar,
+.tri-layout-right::-webkit-scrollbar,
+.dropdown-menu::-webkit-scrollbar,
+.dropdown-search-list::-webkit-scrollbar,
+.global-search-suggestions::-webkit-scrollbar,
+.entity-selector > div::-webkit-scrollbar,
+.entity-selector .entity-list::-webkit-scrollbar,
+.basic-editor-container > div::-webkit-scrollbar,
+.basic-editor-container .editor-content-area::-webkit-scrollbar,
+[component="wysiwyg-editor"] .editor-container > div::-webkit-scrollbar,
+[component="wysiwyg-editor"] .editor-content-wrap::-webkit-scrollbar,
+[component="wysiwyg-editor"] .editor-content-area::-webkit-scrollbar,
+.scroll-box::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+}
+
+html::-webkit-scrollbar-button,
+.page-content pre::-webkit-scrollbar-button,
+.page-content .cm-scroller::-webkit-scrollbar-button,
+#markdown-editor .cm-scroller::-webkit-scrollbar-button,
+#markdown-editor-input::-webkit-scrollbar-button,
+.image-manager-content::-webkit-scrollbar-button,
+.image-manager-sidebar::-webkit-scrollbar-button,
+.tri-layout-left::-webkit-scrollbar-button,
+.tri-layout-right::-webkit-scrollbar-button,
+.dropdown-menu::-webkit-scrollbar-button,
+.global-search-suggestions::-webkit-scrollbar-button,
+.entity-selector > div::-webkit-scrollbar-button,
+.entity-selector .entity-list::-webkit-scrollbar-button,
+.basic-editor-container > div::-webkit-scrollbar-button,
+.basic-editor-container .editor-content-area::-webkit-scrollbar-button,
+[component="wysiwyg-editor"] .editor-container > div::-webkit-scrollbar-button,
+[component="wysiwyg-editor"] .editor-content-wrap::-webkit-scrollbar-button,
+[component="wysiwyg-editor"] .editor-content-area::-webkit-scrollbar-button,
+.scroll-box::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+html::-webkit-scrollbar-track {
+    background: var(--bg-canvas);
+}
+
+.page-content pre::-webkit-scrollbar-track,
+.page-content .cm-scroller::-webkit-scrollbar-track,
+#markdown-editor .cm-scroller::-webkit-scrollbar-track,
+#markdown-editor-input::-webkit-scrollbar-track,
+.image-manager-content::-webkit-scrollbar-track,
+.image-manager-sidebar::-webkit-scrollbar-track,
+.tri-layout-left::-webkit-scrollbar-track,
+.tri-layout-right::-webkit-scrollbar-track,
+.dropdown-menu::-webkit-scrollbar-track,
+.global-search-suggestions::-webkit-scrollbar-track,
+.entity-selector > div::-webkit-scrollbar-track,
+.entity-selector .entity-list::-webkit-scrollbar-track,
+.basic-editor-container > div::-webkit-scrollbar-track,
+.basic-editor-container .editor-content-area::-webkit-scrollbar-track,
+[component="wysiwyg-editor"] .editor-container > div::-webkit-scrollbar-track,
+[component="wysiwyg-editor"] .editor-content-wrap::-webkit-scrollbar-track,
+[component="wysiwyg-editor"] .editor-content-area::-webkit-scrollbar-track,
+.scroll-box::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+html::-webkit-scrollbar-corner,
+.page-content pre::-webkit-scrollbar-corner,
+.page-content .cm-scroller::-webkit-scrollbar-corner,
+#markdown-editor .cm-scroller::-webkit-scrollbar-corner,
+#markdown-editor-input::-webkit-scrollbar-corner,
+.image-manager-content::-webkit-scrollbar-corner,
+.image-manager-sidebar::-webkit-scrollbar-corner,
+.tri-layout-left::-webkit-scrollbar-corner,
+.tri-layout-right::-webkit-scrollbar-corner,
+.dropdown-menu::-webkit-scrollbar-corner,
+.global-search-suggestions::-webkit-scrollbar-corner,
+.entity-selector > div::-webkit-scrollbar-corner,
+.entity-selector .entity-list::-webkit-scrollbar-corner,
+.basic-editor-container > div::-webkit-scrollbar-corner,
+.basic-editor-container .editor-content-area::-webkit-scrollbar-corner,
+[component="wysiwyg-editor"] .editor-container > div::-webkit-scrollbar-corner,
+[component="wysiwyg-editor"] .editor-content-wrap::-webkit-scrollbar-corner,
+[component="wysiwyg-editor"] .editor-content-area::-webkit-scrollbar-corner,
+.scroll-box::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+html::-webkit-scrollbar-thumb,
+.page-content pre::-webkit-scrollbar-thumb,
+.page-content .cm-scroller::-webkit-scrollbar-thumb,
+#markdown-editor .cm-scroller::-webkit-scrollbar-thumb,
+#markdown-editor-input::-webkit-scrollbar-thumb,
+.image-manager-content::-webkit-scrollbar-thumb,
+.image-manager-sidebar::-webkit-scrollbar-thumb,
+.tri-layout-left::-webkit-scrollbar-thumb,
+.tri-layout-right::-webkit-scrollbar-thumb,
+.dropdown-menu::-webkit-scrollbar-thumb,
+.global-search-suggestions::-webkit-scrollbar-thumb,
+.entity-selector > div::-webkit-scrollbar-thumb,
+.entity-selector .entity-list::-webkit-scrollbar-thumb,
+.basic-editor-container > div::-webkit-scrollbar-thumb,
+.basic-editor-container .editor-content-area::-webkit-scrollbar-thumb,
+[component="wysiwyg-editor"] .editor-container > div::-webkit-scrollbar-thumb,
+[component="wysiwyg-editor"] .editor-content-wrap::-webkit-scrollbar-thumb,
+[component="wysiwyg-editor"] .editor-content-area::-webkit-scrollbar-thumb,
+.scroll-box::-webkit-scrollbar-thumb {
+    background-color: var(--sb-thumb);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    border-radius: 999px;
+    min-height: 44px;
+}
+
+html::-webkit-scrollbar-thumb:hover,
+.page-content pre::-webkit-scrollbar-thumb:hover,
+.page-content .cm-scroller::-webkit-scrollbar-thumb:hover,
+#markdown-editor .cm-scroller::-webkit-scrollbar-thumb:hover,
+#markdown-editor-input::-webkit-scrollbar-thumb:hover,
+.image-manager-content::-webkit-scrollbar-thumb:hover,
+.image-manager-sidebar::-webkit-scrollbar-thumb:hover,
+.tri-layout-left::-webkit-scrollbar-thumb:hover,
+.tri-layout-right::-webkit-scrollbar-thumb:hover,
+.dropdown-menu::-webkit-scrollbar-thumb:hover,
+.global-search-suggestions::-webkit-scrollbar-thumb:hover,
+.entity-selector > div::-webkit-scrollbar-thumb:hover,
+.entity-selector .entity-list::-webkit-scrollbar-thumb:hover,
+.basic-editor-container > div::-webkit-scrollbar-thumb:hover,
+.basic-editor-container .editor-content-area::-webkit-scrollbar-thumb:hover,
+[component="wysiwyg-editor"] .editor-container > div::-webkit-scrollbar-thumb:hover,
+[component="wysiwyg-editor"] .editor-content-wrap::-webkit-scrollbar-thumb:hover,
+[component="wysiwyg-editor"] .editor-content-area::-webkit-scrollbar-thumb:hover,
+.scroll-box::-webkit-scrollbar-thumb:hover {
+    background-color: var(--sb-thumb-hover);
+}
+
+html::-webkit-scrollbar-thumb:active,
+.page-content pre::-webkit-scrollbar-thumb:active,
+.page-content .cm-scroller::-webkit-scrollbar-thumb:active,
+#markdown-editor .cm-scroller::-webkit-scrollbar-thumb:active,
+#markdown-editor-input::-webkit-scrollbar-thumb:active,
+.image-manager-content::-webkit-scrollbar-thumb:active,
+.image-manager-sidebar::-webkit-scrollbar-thumb:active,
+.tri-layout-left::-webkit-scrollbar-thumb:active,
+.tri-layout-right::-webkit-scrollbar-thumb:active,
+.dropdown-menu::-webkit-scrollbar-thumb:active,
+.global-search-suggestions::-webkit-scrollbar-thumb:active,
+.entity-selector > div::-webkit-scrollbar-thumb:active,
+.entity-selector .entity-list::-webkit-scrollbar-thumb:active,
+.basic-editor-container > div::-webkit-scrollbar-thumb:active,
+.basic-editor-container .editor-content-area::-webkit-scrollbar-thumb:active,
+[component="wysiwyg-editor"] .editor-container > div::-webkit-scrollbar-thumb:active,
+[component="wysiwyg-editor"] .editor-content-wrap::-webkit-scrollbar-thumb:active,
+[component="wysiwyg-editor"] .editor-content-area::-webkit-scrollbar-thumb:active,
+.scroll-box::-webkit-scrollbar-thumb:active {
+    background-color: var(--sb-thumb-active);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    html,
+    .page-content pre,
+    .page-content .cm-scroller,
+    #markdown-editor .cm-scroller,
+    #markdown-editor-input,
+    .image-manager-content,
+    .image-manager-sidebar,
+    .tri-layout-left,
+    .tri-layout-right,
+    .dropdown-menu,
+    .global-search-suggestions,
+    .entity-selector > div,
+    .entity-selector .entity-list,
+    .basic-editor-container > div,
+    .basic-editor-container .editor-content-area,
+    [component="wysiwyg-editor"] .editor-container > div,
+    [component="wysiwyg-editor"] .editor-content-wrap,
+    [component="wysiwyg-editor"] .editor-content-area,
+    .scroll-box {
+        scrollbar-width: thin;
+        scrollbar-color: var(--sb-thumb) transparent;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   18. Form Title Inputs, Entity Selector & Copy Considerations
+   - Normalizes oversized 32px .form-group.title-input on copy/create/edit forms
+     while preserving the Page Editor big title (.title-input.page-title)
+   - Unifies .entity-selector into a single 12px surface card with integrated
+     search header, clean neutral hover, and sage selected state
+   - Harmonizes .text-warn and copy-considerations into Warm Amber callout tone
+   -------------------------------------------------------------------------- */
+.form-group.title-input:not(.page-title) input[type="text"]:not(#header-search-box-input) {
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.45;
+    height: auto;
+    padding: 11px 14px;
+    border-radius: 10px;
+}
+
+.form-group > label,
+.form-group .collapse-title.text-link label,
+/* Dark copy: needed, BookStack's html.dark-mode label sets color. */
+html.dark-mode .form-group > label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.form-group:not(.collapsible) .collapse-title.text-link {
+    color: var(--text-primary) !important;
+    padding: 0;
+    margin-bottom: 6px;
+}
+
+.form-group .collapse-title.text-link:focus:not(:focus-visible) {
+    outline: none !important;
+}
+
+/* Entity Selector Container (Flex column keeps search bar pinned while results scroll) */
+.entity-selector,
+/* Dark copy: needed, BookStack's html.dark-mode .entity-selector sets border-color. */
+html.dark-mode .entity-selector {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: none;
+    transition: border-color 0.15s ease;
+}
+
+.entity-selector:focus-within,
+/* Dark copy: needed, BookStack's html.dark-mode .entity-selector sets border-color. */
+html.dark-mode .entity-selector:focus-within {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border-subtle));
+}
+
+/* Integrated Search Input at top of Entity Selector */
+.entity-selector input[type="text"]:not(#header-search-box-input) {
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 11px 16px;
+    font-size: 0.9rem;
+    background-color: var(--bg-subtle);
+    border: none;
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--text-primary);
+}
+
+.entity-selector input[type="text"]:not(#header-search-box-input):focus {
+    background-color: var(--bg-surface);
+    border-bottom-color: var(--accent);
+    box-shadow: none;
+    outline: none;
+}
+
+/* Entity Selector Scrollable Results List (matches wrapper or direct .entity-list) */
+.entity-selector > div:has(> .entity-list),
+.entity-selector > .entity-list,
+/* Dark copy: needed, BookStack's html.dark-mode .entity-selector .entity-list sets background-color. */
+html.dark-mode .entity-selector > .entity-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background-color: var(--bg-surface);
+    border: none;
+    margin: 0;
+}
+
+.entity-selector .entity-list,
+/* Dark copy: needed, BookStack's html.dark-mode .entity-selector .entity-list sets background-color. */
+html.dark-mode .entity-selector .entity-list {
+    background-color: var(--bg-surface);
+    border: none;
+    margin: 0;
+    padding: 6px;
+}
+
+.entity-selector .entity-list hr {
+    display: none;
+}
+
+/* Individual Selectable Rows */
+.entity-selector .entity-list .entity-list-item,
+.card .entity-selector .entity-list .entity-list-item,
+/* Dark copy: needed, BookStack's html.dark-mode .entity-selector .entity-list-item sets background-color. */
+html.dark-mode .entity-selector .entity-list .entity-list-item {
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 0 0 2px 0;
+    box-shadow: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.entity-selector .entity-list .entity-list-item::after {
+    display: none;
+}
+
+.entity-selector .entity-list .entity-list-item:last-child,
+/* Dark copy: needed, beats the dark copy of the row rule above. */
+html.dark-mode .entity-selector .entity-list .entity-list-item:last-child {
+    margin-bottom: 0;
+}
+
+.entity-selector .entity-list .entity-list-item:focus:not(:focus-visible) {
+    outline: none !important;
+}
+
+.entity-selector .entity-list .entity-list-item:focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: -2px;
+}
+
+/* Neutral Warm Gray Hover (reserving Sage Green for active .selected item) */
+.entity-selector .entity-list .entity-list-item:hover,
+.entity-selector .entity-list .entity-list-item:focus-visible,
+.card .entity-selector .entity-list .entity-list-item:not(.no-hover, .book-contents .entity-list-item):hover,
+.card .entity-selector .entity-list .entity-list-item:not(.no-hover, .book-contents .entity-list-item):focus-visible,
+/* Dark copy: needed, BookStack's html.dark-mode .entity-list-item :hover and :focus set background-color; the .card
+   copies beat section 4's dark copy of .card .entity-list .entity-list-item:hover. */
+html.dark-mode .entity-selector .entity-list .entity-list-item:hover,
+html.dark-mode .entity-selector .entity-list .entity-list-item:focus-visible,
+html.dark-mode .card .entity-selector .entity-list .entity-list-item:not(.no-hover, .book-contents .entity-list-item):hover,
+html.dark-mode .card .entity-selector .entity-list .entity-list-item:not(.no-hover, .book-contents .entity-list-item):focus-visible {
+    background-color: var(--sidebar-hover-bg);
+    border-radius: 10px;
+    text-decoration: none;
+}
+
+.entity-selector .entity-list .entity-list-item:hover .entity-list-item-name {
+    color: var(--text-primary);
+}
+
+/* Active Selected Entity Row */
+.entity-selector .entity-list .entity-list-item.selected,
+.entity-selector .entity-list .entity-list-item.selected.primary-background,
+.card .entity-selector .entity-list .entity-list-item.selected:not(.no-hover, .book-contents .entity-list-item):hover,
+/* Dark copy: needed, beats the dark copy of the row rule above (border and radius). */
+html.dark-mode .entity-selector .entity-list .entity-list-item.selected {
+    background-color: var(--accent-soft) !important;
+    border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+    border-radius: 10px;
+    color: var(--accent);
+}
+
+.entity-selector .entity-list .entity-list-item.selected .entity-list-item-name,
+.entity-selector .entity-list .entity-list-item.selected.primary-background .entity-list-item-name {
+    color: var(--accent) !important;
+}
+
+.entity-selector .entity-list .entity-list-item.selected .entity-item-snippet p,
+.entity-selector .entity-list .entity-list-item.selected.primary-background .entity-item-snippet p,
+.entity-selector .entity-list .entity-list-item.selected .text-muted {
+    color: var(--text-muted) !important;
+}
+
+.entity-selector .entity-list .entity-list-item .entity-list-item-name {
+    font-size: 0.925rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.entity-selector .entity-list .entity-list-item .entity-item-snippet p {
+    font-size: 0.8rem;
+    line-height: 1.45;
+    margin-top: 2px;
+}
+
+/* Soft Warm Amber Warning Text & Copy Considerations Callout Box.
+   [markup] the warning <p> must be directly followed by .grid.text-warn */
+.text-warn,
+/* :hover beats BookStack's .text-warn:hover (var(--color-warning)), so hover keeps the amber */
+.text-warn:hover {
+    color: var(--callout-warning-border) !important;
+}
+
+.text-warn svg {
+    fill: currentColor;
+}
+
+p.text-warn:has(+ .grid.text-warn) {
+    background-color: var(--callout-warning-bg);
+    border: 1px solid color-mix(in srgb, var(--callout-warning-border) 28%, var(--border-subtle));
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+    padding: 13px 18px 8px;
+    margin-bottom: 0 !important;
+    font-size: 0.875rem;
+}
+
+p.text-warn + .grid.text-warn {
+    background-color: var(--callout-warning-bg);
+    border: 1px solid color-mix(in srgb, var(--callout-warning-border) 28%, var(--border-subtle));
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    padding: 0 18px 14px;
+    color: var(--text-primary) !important;
+    font-size: 0.825rem;
+    line-height: 1.6;
+}
+
+p.text-warn + .grid.text-warn ul {
+    color: var(--text-primary);
+}
+
+p.text-warn + .grid.text-warn li::marker {
+    color: var(--callout-warning-border);
+}
+
+/* --------------------------------------------------------------------------
+   19. Description Basic Editor (.basic-editor-container), Collapsible Accordions,
+   Tag Drag Cards, Template Fake Input & Secondary Card Heading Alignment
+   -------------------------------------------------------------------------- */
+
+/* Basic Lexical Description Editor (Books, Chapters, Shelves, Comments).
+   [markup] the toolbar is matched as the first div inside .basic-editor-container */
+.basic-editor-container,
+/* Dark copy: needed, the same element is also .editor-container; BookStack's html.dark-mode .editor-container
+   sets background-color and html.dark-mode .basic-editor-container sets border-color. */
+html.dark-mode .basic-editor-container {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.basic-editor-container:focus-within,
+/* Dark copy: needed, beats the dark copy of the container rule above. */
+html.dark-mode .basic-editor-container:focus-within {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.basic-editor-container > div:first-child,
+.basic-editor-container .editor-toolbar,
+/* Dark copy: needed, BookStack's html.dark-mode .editor-toolbar sets background-color. */
+html.dark-mode .basic-editor-container .editor-toolbar {
+    background-color: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-subtle) !important;
+    padding: 4px 8px;
+}
+
+.basic-editor-container .editor-overflow-container {
+    background-color: transparent;
+    border: none !important;
+    padding: 0;
+}
+
+.basic-editor-container .editor-button,
+/* Dark copy: needed, BookStack's html.dark-mode .editor-button sets color. */
+html.dark-mode .basic-editor-container .editor-button {
+    color: var(--text-muted);
+    border-radius: 7px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.basic-editor-container .editor-button:hover,
+.basic-editor-container .editor-button.active,
+/* Dark copy: needed, BookStack's html.dark-mode .editor-button:hover sets background-color; .active beats the dark copy above. */
+html.dark-mode .basic-editor-container .editor-button:hover,
+html.dark-mode .basic-editor-container .editor-button.active {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+}
+
+.basic-editor-container .editor-button:focus:not(:focus-visible) {
+    outline: none !important;
+}
+
+.basic-editor-container .editor-content-area {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+}
+
+/* Boxed Collapsible Accordions (Cover Image, Tags, Default Page Template, etc.) */
+.form-group.collapsible {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 12px;
+    padding: 0 !important;
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: border-color 0.15s ease;
+}
+
+.form-group.collapsible.open,
+.form-group.collapsible:has(> .collapse-title[aria-expanded="true"]) {
+    border-color: color-mix(in srgb, var(--accent) 32%, var(--border-subtle)) !important;
+}
+
+.form-group.collapsible > .collapse-title,
+.form-group.collapsible > .collapse-title.text-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 13px 16px !important;
+    background-color: transparent;
+    border: none;
+    color: var(--text-primary) !important;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.form-group.collapsible > .collapse-title:hover {
+    background-color: var(--sidebar-hover-bg);
+    text-decoration: none;
+}
+
+.form-group.collapsible.open > .collapse-title,
+.form-group.collapsible > .collapse-title[aria-expanded="true"] {
+    background-color: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.form-group.collapsible > .collapse-title label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 !important;
+    padding: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.form-group.collapsible > .collapse-title:focus:not(:focus-visible) {
+    outline: none !important;
+}
+
+.form-group.collapsible > .collapse-content {
+    padding: 16px 18px !important;
+    background-color: var(--bg-surface);
+}
+
+/* Tag Manager Drag Card (.card.drag-card) */
+.card.drag-card,
+/* Dark copy: needed, BookStack's html.dark-mode .card.drag-card sets border-color and background-color. */
+html.dark-mode .card.drag-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 10px !important;
+    box-shadow: none;
+    overflow: hidden;
+}
+
+.card.drag-card .handle,
+/* Dark copy: needed, BookStack's html.dark-mode .card.drag-card .handle sets background-color. */
+html.dark-mode .card.drag-card .handle {
+    background-color: var(--bg-subtle);
+    border-right: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+}
+
+/* Default Page Template Picker (.fake-input & .input-base) */
+.fake-input,
+.input-base,
+/* Dark copy: needed, BookStack's html.dark-mode .input-base sets background-color, border-color and color. */
+html.dark-mode .input-base {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 10px;
+    padding: 10px 13px;
+    color: var(--text-muted);
+}
+
+.input-base .text-muted,
+/* Dark copy: needed, BookStack's html.dark-mode .text-muted sets color !important. */
+html.dark-mode .input-base .text-muted {
+    color: var(--text-muted) !important;
+}
+
+/* Cover Image Picker Polish */
+#logo-control img.cover,
+.image-picker img {
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+}
+
+#logo-control .text-button.text-muted {
+    color: var(--text-muted) !important;
+}
+
+#logo-control .text-button.text-muted:hover {
+    color: var(--text-primary) !important;
+}
+
+/* Secondary Card Heading Top Margin Alignment (e.g., '책장으로 변환') */
+.content-wrap > h2.list-heading,
+.content-wrap > h2:first-child {
+    margin-top: 0;
+}
+
+/* --------------------------------------------------------------------------
+   20. Audit Log / Admin Filter Bar, Tabular Numbers & Unified .item-list Tables
+   - Unifies filter label weights & 40px/10px-rounded filter controls
+   - Applies font-variant-numeric: tabular-nums on tables & .item-list
+   - Styles .item-list into clean 12px rounded tables with --bg-subtle headers
+     and subtle row hover (without clipping inner dropdown menus)
+   -------------------------------------------------------------------------- */
+table,
+.item-list {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Unified Filter Bar Labels & Controls (Audit Log, Users, Webhooks, etc.) */
+.content-wrap form.flex-container-row label,
+html.dark-mode .content-wrap form.flex-container-row label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text-primary);
+    margin: 0 0 6px 0;
+}
+
+.content-wrap form.flex-container-row > .form-group,
+html.dark-mode .content-wrap form.flex-container-row > .form-group {
+    margin-bottom: 0;
+}
+
+.content-wrap form.flex-container-row input[type="text"]:not(#header-search-box-input),
+.content-wrap form.flex-container-row input[type="date"],
+.content-wrap form.flex-container-row select,
+.content-wrap form.flex-container-row .input-base,
+.content-wrap form.flex-container-row .dropdown-search-toggle-select.input-base,
+html.dark-mode .content-wrap form.flex-container-row input[type="text"]:not(#header-search-box-input),
+html.dark-mode .content-wrap form.flex-container-row input[type="date"],
+html.dark-mode .content-wrap form.flex-container-row select,
+html.dark-mode .content-wrap form.flex-container-row .input-base,
+html.dark-mode .content-wrap form.flex-container-row .dropdown-search-toggle-select.input-base {
+    height: 40px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-subtle) !important;
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    box-sizing: border-box;
+}
+
+.content-wrap form.flex-container-row button.input-base,
+html.dark-mode .content-wrap form.flex-container-row button.input-base {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+}
+
+.content-wrap form.flex-container-row .dropdown-search-toggle-select.input-base,
+html.dark-mode .content-wrap form.flex-container-row .dropdown-search-toggle-select.input-base {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.content-wrap form.flex-container-row button.input-base:focus:not(:focus-visible),
+.content-wrap form.flex-container-row .dropdown-search-toggle-select.input-base:focus:not(:focus-visible),
+html.dark-mode .content-wrap form.flex-container-row button.input-base:focus:not(:focus-visible),
+html.dark-mode .content-wrap form.flex-container-row .dropdown-search-toggle-select.input-base:focus:not(:focus-visible) {
+    outline: none !important;
+}
+
+/* User-Select Searchable Dropdown Popup */
+.dropdown-search-dropdown.card,
+html.dark-mode .dropdown-search-dropdown.card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    box-shadow: var(--shadow-dropdown);
+}
+
+.dropdown-search-list::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+.dropdown-search-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.dropdown-search-list::-webkit-scrollbar-thumb {
+    background-color: var(--sb-thumb);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    border-radius: 999px;
+}
+
+.dropdown-search-list::-webkit-scrollbar-thumb:hover {
+    background-color: var(--sb-thumb-hover);
+}
+
+/* Unified .item-list Tables (Thin 1px Outline, Zero Shadow, Transparent Header) */
+.item-list,
+html.dark-mode .item-list {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 12px;
+    box-shadow: none !important;
+}
+
+.item-list:not(:has(.dropdown-menu)),
+html.dark-mode .item-list:not(:has(.dropdown-menu)) {
+    overflow: hidden;
+}
+
+.item-list > .item-list-row,
+html.dark-mode .item-list > .item-list-row {
+    background-color: transparent;
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--border-subtle) 65%, transparent) !important;
+    transition: background-color 0.14s ease;
+}
+
+.item-list > .item-list-row .flex-container-row,
+html.dark-mode .item-list > .item-list-row .flex-container-row {
+    align-items: center;
+}
+
+.item-list > .item-list-row:first-child,
+html.dark-mode .item-list > .item-list-row:first-child {
+    border-radius: 11px 11px 0 0;
+}
+
+.item-list > .item-list-row:last-child,
+html.dark-mode .item-list > .item-list-row:last-child {
+    border-bottom: none !important;
+    border-radius: 0 0 11px 11px;
+}
+
+.item-list > .item-list-row:only-child,
+html.dark-mode .item-list > .item-list-row:only-child {
+    border-radius: 11px;
+}
+
+/* Page revisions only: keep Korean words intact in name & changelog (scoped by its sort form, never admin tables).
+   [markup] relies on the sort form's action URL ending in /change-sort/page_revisions */
+main.content-wrap:has(form[action$="/change-sort/page_revisions"]) > .item-list > .item-list-row > .flex-2:not(.actions) {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+/* Table Header Row (.bold on audit/recycle-bin/roles, .strong on revisions). [markup] header = first row */
+.item-list > .item-list-row.bold:first-child,
+.item-list > .item-list-row.strong:first-child,
+html.dark-mode .item-list > .item-list-row.bold:first-child,
+html.dark-mode .item-list > .item-list-row.strong:first-child {
+    background-color: transparent;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-subtle) !important;
+}
+
+/* Subtle Row Hover on Data Rows (skip headers & interactive permission matrices) */
+.item-list > .item-list-row:not(.bold):not(.strong):not([component="permissions-table"]):hover,
+html.dark-mode .item-list > .item-list-row:not(.bold):not(.strong):not([component="permissions-table"]):hover {
+    background-color: var(--sidebar-hover-bg);
+}
+
+/* --------------------------------------------------------------------------
+   21. Audit Log (/settings/audit) Responsive Layout (Pure CSS, Zero Blade Edits)
+   - [markup] Scoped by the filter form's action URL; columns are matched by
+     their order (nth-child), so a column change in BookStack breaks this layout
+   - Responsive even-width filter grid (eliminates 4+1 / 2+2+1 jagged widths)
+   - >= 1081px: 5-column single-line table with fixed 320px IP+Date pair
+     (prevents UTC right-border overflow & aligns header/data IP columns)
+   - <= 1080px: Clean 3-line card layout (eliminates 880-1080px blind spot,
+     top-corner double border, <br> label split, and faint row boundaries)
+   -------------------------------------------------------------------------- */
+.content-wrap form.flex-container-row[action*="/settings/audit"],
+html.dark-mode .content-wrap form.flex-container-row[action*="/settings/audit"] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px 14px;
+    align-items: end;
+}
+
+.content-wrap form.flex-container-row[action*="/settings/audit"] > div,
+html.dark-mode .content-wrap form.flex-container-row[action*="/settings/audit"] > div {
+    min-width: 0;
+    margin: 0;
+    width: 100%;
+}
+
+.content-wrap form.flex-container-row[action*="/settings/audit"] button.input-base,
+.content-wrap form.flex-container-row[action*="/settings/audit"] input[type="date"],
+.content-wrap form.flex-container-row[action*="/settings/audit"] input[type="text"]:not(#header-search-box-input),
+.content-wrap form.flex-container-row[action*="/settings/audit"] .dropdown-search,
+.content-wrap form.flex-container-row[action*="/settings/audit"] .dropdown-search-toggle-select.input-base,
+html.dark-mode .content-wrap form.flex-container-row[action*="/settings/audit"] button.input-base,
+html.dark-mode .content-wrap form.flex-container-row[action*="/settings/audit"] input[type="date"],
+html.dark-mode .content-wrap form.flex-container-row[action*="/settings/audit"] input[type="text"]:not(#header-search-box-input),
+html.dark-mode .content-wrap form.flex-container-row[action*="/settings/audit"] .dropdown-search,
+html.dark-mode .content-wrap form.flex-container-row[action*="/settings/audit"] .dropdown-search-toggle-select.input-base {
+    width: 100%;
+    min-width: 0;
+}
+
+@media screen and (min-width: 1081px) {
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row,
+    html.dark-mode .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row {
+        flex-wrap: nowrap;
+    }
+
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row > div:nth-child(1),
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row > div:nth-child(2),
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row > div:nth-child(3) {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row > .flex-container-row {
+        flex: 0 0 320px;
+        min-width: 320px;
+    }
+
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row > .flex-container-row > div:first-child {
+        flex: 1.15 1 0;
+        min-width: 0;
+        padding-right: 8px !important;
+    }
+
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row > .flex-container-row > div:last-child {
+        flex: 2 1 0;
+        min-width: 0;
+        white-space: nowrap;
+        text-align: right;
+        padding-left: 6px !important;
+    }
+
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row:not(.bold) > .flex-container-row > div:last-child,
+    html.dark-mode .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row:not(.bold) > .flex-container-row > div:last-child {
+        font-size: 0.84rem;
+        color: var(--text-muted);
+    }
+}
+
+@media screen and (max-width: 1080px) {
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row.hide-under-m,
+    html.dark-mode .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row.hide-under-m {
+        display: none !important;
+    }
+
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row.hide-under-m + .item-list-row,
+    html.dark-mode .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row.hide-under-m + .item-list-row {
+        border-radius: 11px 11px 0 0;
+    }
+
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row,
+    html.dark-mode .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row {
+        padding: 12px 16px !important;
+        row-gap: 6px;
+        border-bottom: 1px solid var(--border-subtle) !important;
+    }
+
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row:last-child,
+    html.dark-mode .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row:last-child {
+        border-bottom: none !important;
+    }
+
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row .hide-over-m,
+    html.dark-mode .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row .hide-over-m {
+        display: inline !important;
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row .hide-over-m br {
+        display: none;
+    }
+
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row > div:nth-child(1) {
+        flex: 1 1 auto;
+        min-width: 140px;
+        padding: 0 !important;
+    }
+
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row > div:nth-child(2) {
+        flex: 0 1 auto;
+        min-width: 0;
+        padding: 0 !important;
+        text-align: right;
+    }
+
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row > div:nth-child(3) {
+        flex: 1 1 100%;
+        min-width: 0;
+        padding: 2px 0 !important;
+    }
+
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row > div:nth-child(3):empty {
+        display: none;
+    }
+
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row > .flex-container-row,
+    html.dark-mode .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row > .flex-container-row {
+        flex: 1 1 100%;
+        min-width: 0;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 4px 16px;
+        padding-top: 2px;
+        font-size: 0.825rem;
+        color: var(--text-muted);
+    }
+
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row > .flex-container-row > div {
+        flex: 0 1 auto;
+        min-width: 0;
+        padding: 0 !important;
+        text-align: left !important;
+    }
+}
+
+@media screen and (max-width: 520px) {
+    .content-wrap:has(form[action*="/settings/audit"]) .item-list > .item-list-row > div:nth-child(2) {
+        flex: 1 1 100%;
+        text-align: left;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   22. Dual Scroll-Box Lists (/create-shelf, /shelves/{slug}/edit, Sort Rules, Layouts)
+   - Matches .entity-selector visual language: 12px outer frame, symmetric 44px
+     --bg-subtle top caps, full-box focus border tint, 10px rounded rows,
+     neutral warm-gray hover, and 6px slim floating capsule scrollbar
+   -------------------------------------------------------------------------- */
+
+/* Left Box Header Cap (Drag hint + Sort dropdown trigger) */
+.scroll-box-header-item,
+/* Dark copy: needed, BookStack's html.dark-mode .scroll-box-header-item sets background-color and border-color. */
+html.dark-mode .scroll-box-header-item {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 8px 6px 14px !important;
+    margin: 0 !important;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 12px 12px 0 0;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    transition: border-color 0.15s ease;
+}
+
+.scroll-box-header-item > span {
+    padding: 0 !important;
+    line-height: 1.35;
+}
+
+.scroll-box-header-item .icon-button {
+    border-radius: 7px;
+    color: var(--text-muted);
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.scroll-box-header-item .icon-button:hover {
+    background-color: var(--sidebar-hover-bg);
+    color: var(--text-primary);
+}
+
+.scroll-box-header-item .icon-button:focus:not(:focus-visible) {
+    outline: none !important;
+}
+
+/* Right Box Search Cap (beats input[type="text"]:not(#header-search-box-input) specificity) */
+input.scroll-box-search[type="text"]:not(#header-search-box-input) {
+    display: block;
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    margin: 0 !important;
+    padding: 0 14px;
+    font-size: 0.875rem;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 12px 12px 0 0;
+    box-shadow: none;
+    color: var(--text-primary);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+/* Unified Full-Box Focus Border (mirrors .entity-selector:focus-within) */
+.form-group:has(> input.scroll-box-search:focus) > input.scroll-box-search[type="text"]:not(#header-search-box-input) {
+    background-color: var(--bg-surface);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border-subtle)) !important;
+    border-bottom-color: var(--accent) !important;
+    box-shadow: none;
+    outline: none;
+}
+
+.form-group:has(> input.scroll-box-search:focus) > .scroll-box {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border-subtle)) !important;
+}
+
+/* Scrollable Option List Container (standalone 12px or joined seamlessly under top cap) */
+.scroll-box,
+/* Dark copy: needed, BookStack's html.dark-mode .scroll-box sets background-color and border-color. */
+html.dark-mode .scroll-box {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 12px;
+    padding: 6px;
+    margin: 0;
+    box-shadow: none;
+    transition: border-color 0.15s ease;
+}
+
+.scroll-box-header-item + .scroll-box,
+.scroll-box-search + .scroll-box,
+/* Dark copy: needed, beats the dark copy of .scroll-box above (border-radius). */
+html.dark-mode .scroll-box-header-item + .scroll-box,
+html.dark-mode .scroll-box-search + .scroll-box {
+    border-top: none !important;
+    border-radius: 0 0 12px 12px;
+}
+
+/* Individual Book / Option Rows (10px radius matching .entity-selector) */
+.scroll-box .scroll-box-item,
+/* Dark copy: needed, BookStack's html.dark-mode .scroll-box-item sets background-color and border-color. */
+html.dark-mode .scroll-box .scroll-box-item {
+    display: flex;
+    align-items: center;
+    background-color: transparent;
+    border: none !important;
+    border-bottom: none !important;
+    border-radius: 10px;
+    padding: 6px 8px;
+    margin: 0 0 2px 0;
+    transition: background-color 0.14s ease;
+}
+
+.scroll-box .scroll-box-item:last-child,
+/* Dark copy: needed, beats the dark copy of the row rule above. */
+html.dark-mode .scroll-box .scroll-box-item:last-child {
+    margin-bottom: 0;
+}
+
+.scroll-box .scroll-box-item:hover,
+/* Dark copy: needed, BookStack's html.dark-mode .scroll-box-item:hover sets background-color. */
+html.dark-mode .scroll-box .scroll-box-item:hover {
+    background-color: var(--sidebar-hover-bg);
+}
+
+.scroll-box .scroll-box-item .handle,
+/* Dark copy: needed, BookStack's html.dark-mode .scroll-box-item:hover .handle sets color. */
+html.dark-mode .scroll-box .scroll-box-item .handle {
+    color: var(--text-muted);
+    opacity: 0.55;
+    transition: opacity 0.14s ease;
+}
+
+.scroll-box .scroll-box-item:hover .handle,
+/* Dark copy: needed, beats the dark copy of the handle rule above (opacity). */
+html.dark-mode .scroll-box .scroll-box-item:hover .handle {
+    opacity: 0.9;
+}
+
+.scroll-box .scroll-box-item .text-book {
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.scroll-box .scroll-box-item .text-book svg {
+    fill: var(--color-book);
+    color: var(--color-book);
+}
+
+.scroll-box .scroll-box-item .buttons .icon-button {
+    border-radius: 6px;
+    color: var(--text-muted);
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.scroll-box .scroll-box-item .buttons .icon-button:hover {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+}
+
+.scroll-box .scroll-box-item .buttons .icon-button[data-action="remove"]:hover {
+    background-color: var(--callout-danger-bg);
+    color: var(--callout-danger-border);
+}
+
+.scroll-box .scroll-box-item .buttons .icon-button:focus:not(:focus-visible) {
+    outline: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   23. Book Sort Box (/books/{slug}/sort — .sort-box)
+   - Matches .book-contents (section 12) & .entity-selector visual language:
+     12px single outer frame with --bg-subtle summary cap, grouped sort toolbar,
+     flat rows (zero box-in-box, zero 2px left color bars), 0px-aligned right
+     action columns, and faint disabled boundary arrows
+   - No dark copies: every color here is !important or out-specifies BookStack's dark rules
+   -------------------------------------------------------------------------- */
+
+details.sort-box {
+    background-color: var(--bg-surface) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 12px !important;
+    padding: 0 !important;
+    margin: 0 0 18px 0;
+    box-shadow: none !important;
+    overflow: visible !important;
+}
+
+details.sort-box::before {
+    display: none !important;
+}
+
+details.sort-box > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 10px 16px !important;
+    margin: 0 !important;
+    background-color: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: 11px 11px 0 0;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+details.sort-box > summary::-webkit-details-marker {
+    display: none;
+}
+
+details.sort-box:not([open]) > summary {
+    border-bottom-color: transparent;
+    border-radius: 11px;
+}
+
+details.sort-box > summary:hover {
+    background-color: var(--sidebar-hover-bg);
+}
+
+details.sort-box > summary:focus:not(:focus-visible) {
+    outline: none !important;
+}
+
+details.sort-box > summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+details.sort-box > summary h5 {
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 0.96rem;
+    font-weight: 650;
+    color: var(--text-primary);
+}
+
+details.sort-box > summary .caret-container {
+    color: var(--text-muted) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+details.sort-box > summary .entity-list-item {
+    padding: 0 !important;
+    margin: 0 !important;
+    background-color: transparent !important;
+    border: none !important;
+}
+
+details.sort-box > summary .entity-list-item > :not(:first-child) {
+    color: var(--text-primary) !important;
+    font-weight: 650;
+}
+
+/* Compact left-aligned sort toolbar (replaces full-width space-between scatter) */
+details.sort-box > .sort-box-options {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start !important;
+    gap: 6px;
+    padding: 11px 16px !important;
+    margin: 0 !important;
+    border-bottom: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+}
+
+details.sort-box > .sort-box-options .button.outline.small {
+    height: 30px;
+    min-height: 30px;
+    line-height: 1;
+    padding: 0 11px !important;
+    margin: 0 !important;
+    border-radius: 8px !important;
+    border: 1px solid var(--border-subtle) !important;
+    background-color: var(--bg-surface) !important;
+    color: var(--text-muted) !important;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    box-shadow: none !important;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+details.sort-box > .sort-box-options .button.outline.small:hover {
+    background-color: var(--bg-subtle) !important;
+    border-color: var(--border-subtle) !important;
+    color: var(--text-primary) !important;
+}
+
+details.sort-box > .sort-box-options .button.outline.small:active {
+    background-color: var(--accent-soft) !important;
+    border-color: var(--accent) !important;
+    color: var(--accent) !important;
+}
+
+details.sort-box > .sort-box-options .button.outline.small:focus:not(:focus-visible) {
+    outline: none !important;
+}
+
+/* Flat Top-Level List (removes box-in-box borders & 2px colored left bars) */
+details.sort-box ul.sortable-page-list.sort-list {
+    list-style: none;
+    margin: 0 !important;
+    padding: 8px !important;
+    background-color: transparent !important;
+    border: none !important;
+}
+
+details.sort-box ul.sortable-page-list > li {
+    background-color: transparent !important;
+    border: none !important;
+    border-left: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+details.sort-box ul.sortable-page-list > li:focus:not(:focus-visible),
+details.sort-box ul.sortable-page-sublist > li:focus:not(:focus-visible) {
+    outline: none !important;
+}
+
+details.sort-box ul.sortable-page-list > li + li {
+    margin-top: 6px !important;
+    padding-top: 6px !important;
+    border-top: 1px solid var(--border-subtle) !important;
+}
+
+/* Top-Level Row (Chapter header or top-level Page; exclude .sort-box-actions) */
+details.sort-box ul.sortable-page-list > li > .flex-container-row:not(.sort-box-actions),
+details.sort-box ul.sortable-page-list > li.flex-container-row {
+    min-height: 44px;
+    padding: 4px 6px 4px 8px !important;
+    border-radius: 10px;
+    background-color: transparent;
+    transition: background-color 0.14s ease;
+}
+
+details.sort-box ul.sortable-page-list > li > .flex-container-row:not(.sort-box-actions):hover,
+details.sort-box ul.sortable-page-list > li.flex-container-row:hover {
+    background-color: var(--sidebar-hover-bg);
+}
+
+/* Nested Chapter Pages Sublist (left guide line only; 0 right padding aligns buttons) */
+details.sort-box ul.sortable-page-sublist {
+    list-style: none;
+    min-height: 8px;
+    margin: 3px 0 4px 25px !important;
+    padding: 2px 0 2px 14px !important;
+    border: none !important;
+    border-left: 1px solid var(--sidebar-tree-line) !important;
+    background-color: transparent !important;
+}
+
+details.sort-box ul.sortable-page-sublist:empty {
+    border-left-color: transparent !important;
+    margin-bottom: 0 !important;
+}
+
+details.sort-box ul.sortable-page-sublist > li {
+    min-height: 40px;
+    padding: 3px 6px 3px 8px !important;
+    margin: 2px 0 !important;
+    border: none !important;
+    border-left: none !important;
+    border-radius: 10px !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    transition: background-color 0.14s ease;
+}
+
+details.sort-box ul.sortable-page-sublist > li:hover {
+    background-color: var(--sidebar-hover-bg) !important;
+}
+
+details.sort-box ul.sortable-page-sublist > li > .flex-container-row:not(.sort-box-actions) {
+    width: 100%;
+    padding: 0 !important;
+}
+
+/* Drag Handle */
+details.sort-box .sort-list-handle {
+    padding: 6px 8px 6px 4px !important;
+    color: var(--text-muted) !important;
+    opacity: 0.48;
+    transition: opacity 0.14s ease, color 0.14s ease;
+}
+
+details.sort-box ul.sortable-page-list > li > .flex-container-row:not(.sort-box-actions):hover .sort-list-handle,
+details.sort-box ul.sortable-page-list > li.flex-container-row:hover .sort-list-handle,
+details.sort-box ul.sortable-page-sublist > li:hover .sort-list-handle {
+    opacity: 0.95;
+    color: var(--text-primary) !important;
+}
+
+/* Row Titles: neutral --text-primary while preserving entity icon badge colors.
+   [markup] first child = icon, following children = title */
+details.sort-box .sortable-page-list .entity-list-item {
+    padding: 0 !important;
+    margin: 0 !important;
+    background-color: transparent !important;
+    border: none !important;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: center;
+}
+
+details.sort-box .sortable-page-list .entity-list-item > span:first-child {
+    align-self: center;
+}
+
+details.sort-box ul.sortable-page-list > li > .flex-container-row:not(.sort-box-actions) > .entity-list-item > :not(:first-child),
+details.sort-box ul.sortable-page-list > li.flex-container-row > .entity-list-item > :not(:first-child) {
+    color: var(--text-primary) !important;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+details.sort-box ul.sortable-page-sublist .entity-list-item > :not(:first-child) {
+    color: var(--text-primary) !important;
+    font-size: 0.90625rem;
+    font-weight: 450;
+}
+
+/* Row Action Buttons (0px flush-right alignment across chapters & pages) */
+details.sort-box .sort-box-actions {
+    margin-left: auto;
+    padding: 0 !important;
+    gap: 2px !important;
+    flex-shrink: 0;
+}
+
+details.sort-box .sort-box-actions .icon-button {
+    width: 30px;
+    height: 30px;
+    padding: 0 !important;
+    border-radius: 8px;
+    color: var(--text-muted);
+    background-color: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+}
+
+details.sort-box .sort-box-actions .icon-button:hover {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+}
+
+details.sort-box .sort-box-actions .icon-button:focus:not(:focus-visible) {
+    outline: none !important;
+}
+
+/* Show disabled boundary move arrows as faint icons instead of empty holes */
+details.sort-box .sort-box-actions .icon-button[disabled] {
+    visibility: visible !important;
+    opacity: 0.22 !important;
+    pointer-events: none;
+    cursor: default;
+}
+
+/* Sortable Drag-and-Drop Feedback */
+details.sort-box .sortable-ghost,
+details.sort-box .drag-placeholder {
+    background-color: var(--accent-soft) !important;
+    border-radius: 10px !important;
+}
+
+@media (max-width: 600px) {
+    details.sort-box > summary {
+        padding: 10px 12px !important;
+    }
+
+    details.sort-box > .sort-box-options {
+        padding: 10px 12px !important;
+    }
+
+    details.sort-box ul.sortable-page-sublist {
+        margin-left: 16px !important;
+        padding-left: 10px !important;
+    }
+}
